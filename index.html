@@ -665,12 +665,37 @@ button:disabled{opacity:.55;cursor:wait}
 .voice-status.listening{color:#b91c1c;font-weight:700}
 .guest-banner{background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3;border-radius:12px;
   padding:11px 14px;font-size:13.5px;line-height:1.6;margin:0 0 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-body.guest #panelCommand,body.guest #panelBoard,body.guest #panelReport,
+body.guest #panelCommand,body.guest #panelBoard,body.guest #panelReport,body.guest #panelSearch,
 body.guest .tabbar,body.guest #panelRapat,body.guest #panelMemori,
 body.guest #panelKalender,body.guest #panelOtonomi,
 body.guest #refreshBtn,body.guest #appSettingsBtn,body.guest #logoutBtn,
 body.guest #autoSyncStatus{display:none!important}
 body:not(.guest) #panelTamu{display:none!important}
+
+/* ---------- Fase 4 ---------- */
+.chip.scheduled{background:#ede9fe;color:#5b21b6}
+.file-pick{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.file-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
+.file-list li{display:flex;gap:8px;align-items:center;background:var(--chip);border-radius:9px;padding:6px 10px;font-size:13px}
+.file-list .fname{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-list .fsize{color:var(--muted);font-size:12px;white-space:nowrap}
+.upload-status{font-size:13px;color:var(--muted);margin-top:7px;min-height:18px}
+.template-chip-wrap{display:inline-flex;align-items:stretch}
+.template-chip-wrap .template-chip{border-radius:999px 0 0 999px}
+.template-del{border:1px solid var(--border);border-left:none;background:#fff;color:#b91c1c;
+  border-radius:0 999px 999px 0;padding:0 9px;cursor:pointer;font-weight:700}
+.template-del:hover{background:#fde8e8}
+.search-results{margin-top:12px;display:flex;flex-direction:column;gap:14px}
+.search-group h3{font-size:14px;margin:0 0 7px}
+.search-hit{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--border);
+  border-radius:11px;padding:10px 13px;cursor:pointer;font:inherit;color:inherit}
+.search-hit:hover{border-color:var(--teal);background:#f4fbfa}
+.search-hit b{display:block;font-size:14px}
+.search-hit .snippet{color:var(--muted);font-size:13px;display:block;margin-top:2px;word-break:break-word}
+.search-hit .where{font-size:11.5px;font-weight:700;color:var(--teal)}
+@media print{
+  body *{visibility:hidden}
+}
 </style>
 </head>
 <body>
@@ -779,10 +804,21 @@ body:not(.guest) #panelTamu{display:none!important}
       </div>
     </section>
 
+    <section class="panel" id="panelSearch" aria-labelledby="searchTitle">
+      <h2 id="searchTitle">Pencarian Global &amp; Arsip</h2>
+      <p class="panel-sub">Cari menembus tugas (judul, perintah, hasil), keputusan rapat, dan Perpustakaan Memori sekaligus — termasuk arsip tugas yang sudah selesai. Ketuk hasil untuk melompat ke tempatnya.</p>
+      <div class="field" style="margin:0">
+        <label for="globalSearch">Kata kunci</label>
+        <input id="globalSearch" type="search" placeholder="Contoh: QESE, TOEFL, pantun, Speaking Lab…">
+      </div>
+      <div id="globalSearchResults"></div>
+    </section>
+
     <section class="panel" id="panelCommand" aria-labelledby="commandTitle">
       <h2 id="commandTitle">Kotak Perintah ke Manajer</h2>
       <p class="panel-sub">Tulis perintah untuk Poppy, atau ketuk template divisi untuk mengisi otomatis. Perintah langsung masuk papan tugas sebagai tugas <b>Antre</b> — tanpa salin-tempel. Pilih divisi tertentu, atau biarkan Poppy yang membagi.</p>
       <div class="template-chips" id="templateChips" aria-label="Template perintah per divisi"></div>
+      <div class="template-chips" id="personalTemplateChips" aria-label="Template perintah pribadi Bos"></div>
       <form id="commandForm">
         <div class="command-grid">
           <div class="field" style="margin:0">
@@ -809,7 +845,14 @@ body:not(.guest) #panelTamu{display:none!important}
         <div class="field" style="margin:13px 0 0">
           <label for="commandAttachments">Tautan bahan / lampiran (opsional)</label>
           <textarea id="commandAttachments" style="min-height:52px" placeholder="Tempel tautan Google Drive / dokumen bahan di sini, satu tautan per baris. Contoh: https://drive.google.com/…"></textarea>
-          <span class="hint">Lampiran berupa tautan (mis. Google Drive), bukan unggah berkas — pastikan tautannya bisa dibuka Poppy. Tulis “Nama bahan | https://…” bila ingin memberi nama.</span>
+          <span class="hint">Tulis “Nama bahan | https://…” bila ingin memberi nama tautan.</span>
+          <div class="file-pick">
+            <label class="btn btn-small" for="commandFiles" style="cursor:pointer">📎 Lampirkan berkas asli</label>
+            <input id="commandFiles" type="file" multiple class="hidden">
+            <span class="hint" style="margin:0">Maks 5 berkas, 10 MB per berkas. Berkas tersimpan di folder Drive Anda “Kantor AI Dedi - Lampiran”, tidak dibagikan publik.</span>
+          </div>
+          <ul class="file-list" id="commandFileList"></ul>
+          <div class="upload-status" id="commandUploadStatus" aria-live="polite"></div>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:13px;align-items:end">
           <div class="field" style="margin:0;min-width:190px">
@@ -824,6 +867,12 @@ body:not(.guest) #panelTamu{display:none!important}
             <label for="commandRecurrence">Pengulangan</label>
             <select id="commandRecurrence"></select>
           </div>
+          <div class="field" style="margin:0;min-width:220px">
+            <label for="commandScheduled">Kerjakan pada (opsional)</label>
+            <input id="commandScheduled" type="datetime-local">
+            <span class="hint">Kosong = langsung antre. Diisi = perintah terjadwal, masuk antre otomatis saat waktunya tiba.</span>
+          </div>
+          <button class="btn" type="button" id="saveTemplateBtn" style="min-height:46px">⭐ Simpan sebagai Template</button>
           <button class="btn btn-primary" type="submit" id="commandSubmit" style="min-height:46px;padding:10px 22px">Kirim Perintah ke Poppy</button>
         </div>
       </form>
@@ -847,6 +896,7 @@ body:not(.guest) #panelTamu{display:none!important}
           <label for="filterStatus">Filter status</label>
           <select id="filterStatus">
             <option value="">Semua status</option>
+            <option value="terjadwal">Terjadwal</option>
             <option value="antre">Antre</option>
             <option value="dikerjakan">Dikerjakan</option>
             <option value="menunggu">Menunggu Persetujuan</option>
@@ -967,6 +1017,8 @@ body:not(.guest) #panelTamu{display:none!important}
         </div>
         <div class="spacer"></div>
         <button class="btn" type="button" id="copyReportBtn">Salin Laporan</button>
+        <button class="btn" type="button" id="exportDailyBtn">🖨️ Ekspor Harian (PDF)</button>
+        <button class="btn" type="button" id="exportWeeklyBtn">🖨️ Ekspor Mingguan (PDF)</button>
       </div>
       <div class="report-box" id="reportBox" aria-live="polite"></div>
     </section>
@@ -1079,6 +1131,7 @@ var BOSS = { id:"bos", name:"Ruang Bos", agent:"Dedi", role:"Pemilik Kantor",
   examples:[] };
 
 var STATUSES = [
+  { id:"terjadwal", label:"Terjadwal", color:"#8b5cf6" },
   { id:"antre", label:"Antre", color:"#38bdf8" },
   { id:"dikerjakan", label:"Dikerjakan", color:"#22c55e" },
   { id:"menunggu", label:"Menunggu Persetujuan", color:"#e8a13a" },
@@ -1203,6 +1256,8 @@ var LS = {
   demoSettings:"ruangkantor.demoSettings",
   demoDivisionData:"ruangkantor.demoDivisionData",
   demoSeeded3:"ruangkantor.demoSeededFase3",
+  demoTemplates:"ruangkantor.demoTemplates",
+  demoSeeded4:"ruangkantor.demoSeededFase4",
   mode:"ruangkantor.mode"
 };
 var SS = { pin:"ruangkantor.pinSession" };
@@ -1221,6 +1276,7 @@ var state = {
   meetings: [],
   settings: null, /* null = belum dimuat; render memakai bawaan aman */
   divisionData: [],
+  templates: [], /* template perintah pribadi Bos (Fase 4) */
   guest: false,
   activeTab: "rapat",
   calCursor: null, /* {year, month} bulan kalender yang ditampilkan */
@@ -1298,6 +1354,10 @@ function progressOf(t){
   if (entries.length) return entries;
   /* Tugas lama tanpa data progres: turunkan wajar dari status/tanggal. */
   var derived = [{ stage:"Diterima — antre di papan", at:t.createdAt || "", note:"" }];
+  if (t.status === "terjadwal"){
+    derived.push({ stage:"Terjadwal — dikerjakan pada " + String(t.scheduledAt || "").replace("T", " "),
+      at:t.createdAt || "", note:"" });
+  }
   if (t.status === "antre" && t.updatedAt && t.updatedAt !== t.createdAt &&
       String(t.notes || "").indexOf("Revisi Bos") >= 0){
     derived.push({ stage:"Revisi diminta Bos — kembali antre", at:t.updatedAt, note:"" });
@@ -1318,6 +1378,7 @@ function lastProgress(t){
   return entries.length ? entries[entries.length - 1] : null;
 }
 function progressPercent(t){
+  if (t.status === "terjadwal") return 5;
   if (t.status === "selesai") return 100;
   if (t.status === "menunggu") return 85;
   if (t.status === "dikerjakan") return Math.min(75, 45 + progressOf(t).length * 10);
@@ -1331,6 +1392,7 @@ function appendProgressJson(t, stage, note){
   return JSON.stringify(entries);
 }
 function stageLabelForStatus(status){
+  if (status === "terjadwal") return "Terjadwal — menunggu waktu dikerjakan";
   if (status === "antre") return "Kembali antre";
   if (status === "dikerjakan") return "Dikerjakan";
   if (status === "menunggu") return "Menunggu persetujuan Bos";
@@ -1381,7 +1443,12 @@ function parseLinks(v){
       label = String(item.label || "").trim();
     }
     var safe = safeHttpUrl(url);
-    if (!safe) return;
+    if (!safe){
+      /* entri label saja (lampiran demo yang tidak benar-benar diunggah);
+         URL berbahaya tetap dibuang seluruhnya */
+      if (label && !url) out.push({ label:label.slice(0, 140), url:"" });
+      return;
+    }
     out.push({ label:(label || safe).slice(0, 140), url:safe });
   });
   return out;
@@ -1398,7 +1465,9 @@ function linksHTML(links, title){
   if (!links.length) return "";
   return '<div class="link-list"><span class="link-title">' + esc(title) + '</span>' +
     links.map(function(l){
-      return '<a href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">↗ ' + esc(l.label) + '</a>';
+      return l.url
+        ? '<a href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">↗ ' + esc(l.label) + '</a>'
+        : '<span>📎 ' + esc(l.label) + '</span>';
     }).join("") + '</div>';
 }
 function progressHTML(t){
@@ -1670,6 +1739,57 @@ function demoSeedFase3IfNeeded(){
   lsSet(LS.demoSeeded3, "1");
 }
 
+/* ---------- Mode Demo Fase 4: template pribadi & contoh terjadwal ---------- */
+function demoSeedFase4IfNeeded(){
+  if (lsGet(LS.demoSeeded4)) return;
+  var now = new Date();
+  function isoIn(days, h){
+    var d = new Date(now.getTime() + days*86400000);
+    d.setHours(h || 7, 30, 0, 0);
+    return d.toISOString();
+  }
+  var tasks = demoLoad();
+  tasks.forEach(function(t){ if (t.scheduledAt == null) t.scheduledAt = ""; });
+  if (!tasks.some(function(t){ return t.id === "demo-6"; })){
+    var when = isoIn(1, 7);
+    tasks.push({
+      id:"demo-6", uid:"demo-uid-6", title:"Contoh: laporan pendaftar TOEFL besok pagi",
+      division:"ules", priority:"sedang", dueDate:"", status:"terjadwal",
+      notes:"Contoh perintah terjadwal demo. Saat waktunya tiba, tugas ini otomatis masuk antre (di demo: saat papan dimuat ulang setelah waktunya).",
+      progress:JSON.stringify([{ stage:"Terjadwal — dikerjakan pada " + when.slice(0,16).replace("T"," "), at:now.toISOString() }]),
+      resultSummary:"", resultLinks:"[]", outputFormat:"tabel",
+      attachmentLinks:JSON.stringify([{ label:"contoh-transkrip-wawancara.docx (demo — berkas tidak benar-benar diunggah)", url:"" }]),
+      recurrence:"", tokenNote:"", qualityCheck:"[]", scheduledAt:when.slice(0,19),
+      createdAt:now.toISOString(), updatedAt:now.toISOString(), completedAt:""
+    });
+  }
+  demoSave(tasks);
+  if (!demoLoadList(LS.demoTemplates).length){
+    demoSaveList(LS.demoTemplates, [
+      { id:"demo-tpl-1", name:"⭐ Contoh: rekap TOEFL mingguan", division:"ules",
+        priority:"sedang", outputFormat:"tabel",
+        text:"Rekap peserta TOEFL minggu ini: total pendaftar, sudah lunas, belum lunas, dan jadwal tesnya.\nJangan kirim pesan ke peserta sebelum saya setujui.",
+        createdAt:now.toISOString(), updatedAt:now.toISOString() }
+    ]);
+  }
+  lsSet(LS.demoSeeded4, "1");
+}
+/* Promosi demo: tugas terjadwal yang waktunya tiba masuk antre. */
+function demoPromoteScheduled(tasks){
+  var nowIso = new Date().toISOString();
+  var changed = false;
+  tasks.forEach(function(t){
+    if (t.status === "terjadwal" && t.scheduledAt && String(t.scheduledAt) <= nowIso.slice(0,19)){
+      t.status = "antre";
+      t.progress = appendProgressJson(t, "Jadwal tiba — masuk antre");
+      t.updatedAt = nowIso;
+      changed = true;
+    }
+  });
+  if (changed) demoSave(tasks);
+  return tasks;
+}
+
 function apiCall(action, payload, pinOverride){
   payload = payload || {};
   var pin = pinOverride != null ? pinOverride : state.pin;
@@ -1726,7 +1846,8 @@ function demoApi(action, payload, pin){
   demoSeedIfNeeded();
   demoSeedFase2IfNeeded();
   demoSeedFase3IfNeeded();
-  var tasks = demoLoad();
+  demoSeedFase4IfNeeded();
+  var tasks = demoPromoteScheduled(demoLoad());
   var now = new Date().toISOString();
   if (action === "login") return { ok:true };
   if (action === "listTasks") return { ok:true, tasks: tasks };
@@ -1749,6 +1870,47 @@ function demoApi(action, payload, pin){
     return { ok:true, settings: outSettings };
   }
   if (action === "listDivisionData") return { ok:true, divisionData: demoLoadList(LS.demoDivisionData) };
+  if (action === "listTemplates") return { ok:true, templates: demoLoadList(LS.demoTemplates) };
+  if (action === "addTemplate" || action === "updateTemplate" || action === "deleteTemplate"){
+    var tpls = demoLoadList(LS.demoTemplates);
+    if (action === "addTemplate"){
+      var tpl = {
+        id: "demo-tpl-" + Date.now().toString(36) + Math.floor(Math.random()*999),
+        name: String(payload.name || "").trim(),
+        text: String(payload.text || "").trim(),
+        division: payload.division || "manajer",
+        priority: payload.priority || "sedang",
+        outputFormat: payload.outputFormat || "",
+        createdAt: now, updatedAt: now
+      };
+      if (!tpl.name) throw new Error("Nama template tidak boleh kosong.");
+      if (!tpl.text) throw new Error("Isi template tidak boleh kosong.");
+      tpls.push(tpl);
+      demoSaveList(LS.demoTemplates, tpls);
+      return { ok:true, template: tpl };
+    }
+    var foundTpl = null;
+    tpls.forEach(function(x){ if (String(x.id) === String(payload.id)) foundTpl = x; });
+    if (!foundTpl) throw new Error("Template tidak ditemukan di data demo.");
+    if (action === "deleteTemplate"){
+      demoSaveList(LS.demoTemplates, tpls.filter(function(x){ return String(x.id) !== String(payload.id); }));
+      return { ok:true };
+    }
+    ["name","text","division","priority","outputFormat"].forEach(function(k){
+      if (payload[k] != null) foundTpl[k] = payload[k];
+    });
+    foundTpl.updatedAt = now;
+    demoSaveList(LS.demoTemplates, tpls);
+    return { ok:true, template: foundTpl };
+  }
+  if (action === "uploadAttachment"){
+    /* Demo: berkas tidak benar-benar diunggah — hanya namanya dicatat. */
+    var demoName = String(payload.fileName || "lampiran").split(/[\\/]/).pop().slice(0, 180);
+    return { ok:true, attachment: {
+      label: demoName + " (demo — berkas tidak benar-benar diunggah)",
+      url: "", name: demoName, size: 0, demo: true
+    } };
+  }
   if (action === "updateDivisionData" || action === "deleteDivisionData"){
     var ddata = demoLoadList(LS.demoDivisionData);
     var dlabel = String(payload.label || "").trim();
@@ -1850,8 +2012,18 @@ function demoApi(action, payload, pin){
       recurrence: RECURRENCES[payload.recurrence] && payload.recurrence ? payload.recurrence : "",
       tokenNote: payload.tokenNote || "",
       qualityCheck: payload.qualityCheck || "[]",
+      scheduledAt: payload.scheduledAt || "",
       createdAt: now, updatedAt: now, completedAt: ""
     };
+    if (task.scheduledAt && String(task.scheduledAt) > now.slice(0,19)){
+      task.status = "terjadwal";
+      if (!payload.progress){
+        task.progress = JSON.stringify([{
+          stage: "Terjadwal — dikerjakan pada " + String(task.scheduledAt).replace("T", " "),
+          at: now
+        }]);
+      }
+    }
     if (!task.title) throw new Error("Judul tugas tidak boleh kosong.");
     tasks.unshift(task);
     demoSave(tasks);
@@ -1867,7 +2039,7 @@ function demoApi(action, payload, pin){
     }
     ["title","division","priority","dueDate","notes","status","progress",
      "resultSummary","resultLinks","outputFormat","attachmentLinks",
-     "recurrence","tokenNote","qualityCheck"].forEach(function(k){
+     "recurrence","tokenNote","qualityCheck","scheduledAt"].forEach(function(k){
       if (payload[k] != null) found[k] = payload[k];
     });
     if (!found.uid) found.uid = "demo-uid-" + Date.now().toString(36);
@@ -1886,7 +2058,7 @@ function demoApi(action, payload, pin){
         progress: JSON.stringify([{ stage:"Diterima — antre di papan (pengulangan " + found.recurrence + ")", at:now }]),
         resultSummary: "", resultLinks: "[]",
         outputFormat: found.outputFormat || "", attachmentLinks: found.attachmentLinks || "[]",
-        recurrence: found.recurrence, tokenNote: "", qualityCheck: "[]",
+        recurrence: found.recurrence, tokenNote: "", qualityCheck: "[]", scheduledAt: "",
         createdAt: now, updatedAt: now, completedAt: ""
       };
       tasks.unshift(nextTask);
@@ -2413,6 +2585,7 @@ function renderStats(){
   var overdue = state.tasks.filter(isOverdue).length;
   var items = [
     { num: state.tasks.length, lbl:"Total tugas", color:"#0f766e" },
+    { num: countBy("terjadwal"), lbl:"Terjadwal", color:"#8b5cf6" },
     { num: countBy("antre"), lbl:"Antre", color:"#38bdf8" },
     { num: countBy("dikerjakan"), lbl:"Dikerjakan", color:"#22c55e" },
     { num: countBy("menunggu"), lbl:"Menunggu Persetujuan", color:"#e8a13a" },
@@ -2437,6 +2610,9 @@ function taskCardHTML(t){
   }
   if (t.dueDate){
     h += '<span class="chip ' + (overdue ? "overdue" : "due") + '">Tenggat ' + esc(fmtDate(t.dueDate)) + (overdue ? " (lewat)" : "") + '</span>';
+  }
+  if (t.status === "terjadwal" && t.scheduledAt){
+    h += '<span class="chip scheduled">⏰ Dikerjakan ' + esc(fmtDateTime(t.scheduledAt)) + '</span>';
   }
   if (t.recurrence && RECURRENCES[t.recurrence]){
     h += '<span class="chip repeat">↻ ' + esc(RECURRENCES[t.recurrence]) + '</span>';
@@ -2533,6 +2709,7 @@ function buildReport(){
   lines.push(dateStr + (isDemo() ? "  (Mode Demo lokal)" : "  (data tersinkron)"));
   lines.push("----------------------------------------");
   lines.push("Total tugas : " + state.tasks.length);
+  lines.push("Terjadwal   : " + countBy("terjadwal"));
   lines.push("Antre       : " + countBy("antre"));
   lines.push("Dikerjakan  : " + countBy("dikerjakan"));
   lines.push("Menunggu    : " + countBy("menunggu") + " (persetujuan Bos)");
@@ -2557,6 +2734,7 @@ function buildReport(){
   section("MENUNGGU PERSETUJUAN BOS:", state.tasks.filter(function(t){ return t.status === "menunggu"; }));
   section("SEDANG DIKERJAKAN:", state.tasks.filter(function(t){ return t.status === "dikerjakan"; }));
   section("ANTRE:", state.tasks.filter(function(t){ return t.status === "antre"; }));
+  section("TERJADWAL:", state.tasks.filter(function(t){ return t.status === "terjadwal"; }));
   var tk = todayKey();
   section("SELESAI HARI INI:", state.tasks.filter(function(t){
     return t.status === "selesai" && String(t.completedAt || "").slice(0,10) === tk;
@@ -2805,8 +2983,11 @@ function renderCalendar(){
   var monthName = first.toLocaleDateString("id-ID", { month:"long", year:"numeric" });
   var byDue = {};
   state.tasks.forEach(function(t){
-    if (!t.dueDate) return;
-    (byDue[t.dueDate] = byDue[t.dueDate] || []).push(t);
+    if (t.dueDate) (byDue[t.dueDate] = byDue[t.dueDate] || []).push(t);
+    if (t.status === "terjadwal" && t.scheduledAt){
+      var sk = String(t.scheduledAt).slice(0, 10);
+      if (sk !== t.dueDate) (byDue[sk] = byDue[sk] || []).push(t);
+    }
   });
   var cells = "";
   ["Sen","Sel","Rab","Kam","Jum","Sab","Min"].forEach(function(d){
@@ -2833,7 +3014,9 @@ function renderCalendar(){
       dayTasks.slice(0, 3).map(function(t){
         return '<span class="cal-task' + (isOverdue(t) ? " overdue" : "") +
           (t.status === "selesai" ? " selesai" : "") + '" title="' + esc(t.title) + ' — ' +
-          esc(statusLabel(t.status)) + '">' + (t.recurrence ? "↻ " : "") + esc(t.title) + '</span>';
+          esc(statusLabel(t.status)) + '">' + (t.status === "terjadwal" ? "⏰ " : "") +
+          (t.recurrence ? "↻ " : "") + esc(t.title) +
+          (t.status === "terjadwal" && t.scheduledAt ? " (" + esc(String(t.scheduledAt).slice(11,16)) + ")" : "") + '</span>';
       }).join("") +
       (dayTasks.length > 3 ? '<span class="cal-task">+' + (dayTasks.length - 3) + ' tugas lain</span>' : '') +
       '</div>';
@@ -3194,6 +3377,387 @@ function setupVoice(){
   });
 }
 
+
+/* =====================================================================
+   Fase 4: lampiran berkas asli, template pribadi, pencarian global,
+   ekspor laporan. Perintah terjadwal memakai field scheduledAt.
+   ===================================================================== */
+var MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+var MAX_FILES_PER_TASK = 5;
+var BLOCKED_EXT = ["exe","bat","cmd","com","scr","msi","sh","bash","zsh","ps1",
+  "js","mjs","cjs","vbs","jse","wsf","wsh","jar","apk","dll","so","dylib","php","py","rb","pl","cgi"];
+var commandFiles = []; /* berkas terpilih di Kotak Perintah */
+
+function fmtBytes(n){
+  if (!n && n !== 0) return "";
+  if (n < 1024) return n + " B";
+  if (n < 1024*1024) return Math.round(n/1024) + " KB";
+  return (n/(1024*1024)).toFixed(1).replace(".", ",") + " MB";
+}
+function fileProblem(file){
+  var ext = (String(file.name || "").match(/\.([A-Za-z0-9]+)$/) || [])[1];
+  ext = ext ? ext.toLowerCase() : "";
+  if (BLOCKED_EXT.indexOf(ext) >= 0) return "tipe ." + ext + " tidak boleh diunggah demi keamanan";
+  if (file.size > MAX_UPLOAD_BYTES) return "terlalu besar (" + fmtBytes(file.size) + ", maks 10 MB)";
+  if (!file.size) return "berkas kosong";
+  return "";
+}
+function renderCommandFiles(){
+  var list = $("commandFileList");
+  if (!list) return;
+  list.innerHTML = commandFiles.map(function(f, i){
+    return '<li><span>📎</span><span class="fname">' + esc(f.name) + '</span>' +
+      '<span class="fsize">' + esc(fmtBytes(f.size)) + '</span>' +
+      '<button type="button" class="btn btn-small btn-danger" data-remove-file="' + i + '">Hapus</button></li>';
+  }).join("");
+  list.querySelectorAll("[data-remove-file]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      commandFiles.splice(Number(btn.getAttribute("data-remove-file")), 1);
+      renderCommandFiles();
+    });
+  });
+}
+function pickFiles(fileList, existingCount, statusEl){
+  var picked = [];
+  var problems = [];
+  var room = MAX_FILES_PER_TASK - (existingCount || 0);
+  Array.prototype.forEach.call(fileList || [], function(f){
+    var problem = fileProblem(f);
+    if (problem){ problems.push(f.name + ": " + problem); return; }
+    if (picked.length >= room){
+      problems.push(f.name + ": batas " + MAX_FILES_PER_TASK + " berkas per tugas");
+      return;
+    }
+    picked.push(f);
+  });
+  if (problems.length && statusEl){
+    statusEl.textContent = "Tidak dilampirkan — " + problems.join("; ") + ".";
+  } else if (statusEl){
+    statusEl.textContent = picked.length
+      ? picked.length + " berkas siap dilampirkan saat perintah dikirim."
+      : "";
+  }
+  return picked;
+}
+function readFileBase64(file){
+  return new Promise(function(resolve, reject){
+    var reader = new FileReader();
+    reader.onload = function(){
+      var result = String(reader.result || "");
+      resolve(result.indexOf(",") >= 0 ? result.slice(result.indexOf(",") + 1) : result);
+    };
+    reader.onerror = function(){ reject(new Error("Gagal membaca berkas " + file.name + ".")); };
+    reader.readAsDataURL(file);
+  });
+}
+/* Unggah berkas satu per satu ke backend (Drive Bos); kembalikan
+   daftar {label,url} untuk digabung ke attachmentLinks tugas. */
+function uploadFiles(files, taskId, statusEl){
+  var done = [];
+  var chain = Promise.resolve();
+  files.forEach(function(file, i){
+    chain = chain.then(function(){
+      if (statusEl) statusEl.textContent = "Mengunggah berkas " + (i + 1) + " dari " +
+        files.length + ": " + file.name + "…";
+      return readFileBase64(file).then(function(base64){
+        return apiCall("uploadAttachment", {
+          fileName: file.name,
+          mimeType: file.type || "application/octet-stream",
+          dataBase64: base64,
+          taskId: taskId == null ? "" : taskId
+        });
+      }).then(function(data){
+        var a = data.attachment || {};
+        done.push({ label: a.label || file.name, url: a.url || "" });
+      });
+    });
+  });
+  return chain.then(function(){
+    if (statusEl && files.length){
+      statusEl.textContent = isDemo()
+        ? "Mode Demo: nama berkas dicatat, berkas tidak benar-benar diunggah."
+        : files.length + " berkas terunggah ke folder Drive “Kantor AI Dedi - Lampiran”.";
+    }
+    return done;
+  });
+}
+
+/* ---------- template perintah pribadi Bos ---------- */
+function renderPersonalTemplates(){
+  var box = $("personalTemplateChips");
+  if (!box) return;
+  if (!state.templates.length){
+    box.innerHTML = '<span class="hint" style="margin:0">Template pribadi Anda akan tampil di sini — tulis perintah, lalu ketuk “⭐ Simpan sebagai Template”.</span>';
+    return;
+  }
+  box.innerHTML = state.templates.map(function(tpl){
+    return '<span class="template-chip-wrap">' +
+      '<button type="button" class="template-chip" data-personal-template="' + esc(tpl.id) + '" ' +
+      'title="Template pribadi · ' + esc(divisionById(tpl.division).name) + '">⭐ ' + esc(tpl.name) + '</button>' +
+      '<button type="button" class="template-del" data-delete-template="' + esc(tpl.id) + '" ' +
+      'title="Hapus template ' + esc(tpl.name) + '" aria-label="Hapus template ' + esc(tpl.name) + '">✕</button></span>';
+  }).join("");
+  box.querySelectorAll("[data-personal-template]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var tpl = state.templates.filter(function(x){
+        return String(x.id) === btn.getAttribute("data-personal-template");
+      })[0];
+      if (!tpl) return;
+      $("commandText").value = tpl.text;
+      $("commandDivision").value = tpl.division || "manajer";
+      $("commandPriority").value = tpl.priority || "sedang";
+      $("commandOutputFormat").value = tpl.outputFormat || "";
+      $("commandText").focus();
+      toast("Template pribadi “" + tpl.name + "” terisi — periksa lalu kirim ke Poppy.");
+    });
+  });
+  box.querySelectorAll("[data-delete-template]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var tpl = state.templates.filter(function(x){
+        return String(x.id) === btn.getAttribute("data-delete-template");
+      })[0];
+      if (!tpl || guardBusy()) return;
+      openModal(
+        '<h2>Hapus Template?</h2>' +
+        '<p class="modal-sub">Template pribadi <b>“' + esc(tpl.name) + '”</b> akan dihapus. ' +
+        'Tugas yang sudah dibuat dari template ini tidak terpengaruh.</p>' +
+        '<div class="actions"><button type="button" class="btn" id="tplDelCancel">Batal</button>' +
+        '<button type="button" class="btn btn-danger" id="tplDelConfirm">Ya, Hapus Template</button></div>'
+      );
+      $("tplDelCancel").addEventListener("click", closeModal);
+      $("tplDelConfirm").addEventListener("click", function(){
+        mutate(apiCall("deleteTemplate", { id: tpl.id }), "Template pribadi dihapus.")
+          .then(closeModal).then(loadExtras);
+      });
+    });
+  });
+}
+function openSaveTemplate(){
+  var text = $("commandText").value.trim();
+  if (!text){ toast("Tulis perintahnya dulu, baru simpan sebagai template."); return; }
+  openModal(
+    '<h2>Simpan sebagai Template Pribadi</h2>' +
+    '<p class="modal-sub">Perintah yang sedang Anda tulis disimpan sebagai chip template pribadi, lengkap dengan divisi, prioritas, dan format hasil yang sedang dipilih.</p>' +
+    '<form id="saveTemplateForm">' +
+    '<div class="field"><label for="tplName">Nama template</label>' +
+    '<input id="tplName" required maxlength="80" placeholder="Contoh: Rekap TOEFL mingguan"></div>' +
+    '<div class="field"><label>Isi perintah</label>' +
+    '<textarea id="tplText" required>' + esc(text) + '</textarea></div>' +
+    '<div class="actions"><button type="button" class="btn" id="tplCancel">Batal</button>' +
+    '<button type="submit" class="btn btn-primary" id="tplSave">Simpan Template</button></div></form>'
+  );
+  $("tplCancel").addEventListener("click", closeModal);
+  $("saveTemplateForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    if (guardBusy()) return;
+    var name = $("tplName").value.trim();
+    var body = $("tplText").value.trim();
+    if (!name || !body){ toast("Nama dan isi template tidak boleh kosong."); return; }
+    mutate(apiCall("addTemplate", {
+      name: name, text: body,
+      division: $("commandDivision").value,
+      priority: $("commandPriority").value,
+      outputFormat: $("commandOutputFormat").value
+    }), "Template pribadi “" + name + "” tersimpan.").then(closeModal).then(loadExtras);
+  });
+  setTimeout(function(){ var el = $("tplName"); if (el) el.focus(); }, 80);
+}
+
+/* ---------- pencarian global & arsip ---------- */
+function searchSnippet(text, q){
+  var raw = String(text || "").replace(/\s+/g, " ").trim();
+  var idx = raw.toLowerCase().indexOf(q);
+  if (idx < 0) return raw.slice(0, 140);
+  var start = Math.max(0, idx - 55);
+  return (start > 0 ? "…" : "") + raw.slice(start, idx + q.length + 85) +
+    (idx + q.length + 85 < raw.length ? "…" : "");
+}
+function globalSearch(q){
+  q = String(q || "").trim().toLowerCase();
+  if (q.length < 2) return null;
+  function hit() {
+    for (var i = 0; i < arguments.length; i++){
+      if (String(arguments[i] || "").toLowerCase().indexOf(q) >= 0) return true;
+    }
+    return false;
+  }
+  return {
+    tasks: state.tasks.filter(function(t){
+      return hit(t.title, t.notes, t.resultSummary);
+    }),
+    meetings: state.meetings.filter(function(m){ return hit(m.title, m.note); }),
+    memory: state.memory.filter(function(m){ return hit(m.title, m.body); })
+  };
+}
+function renderGlobalSearch(){
+  var box = $("globalSearchResults");
+  if (!box) return;
+  var q = $("globalSearch").value.trim();
+  if (q.length < 2){
+    box.innerHTML = q
+      ? '<p class="hint" style="margin-top:10px">Ketik minimal 2 huruf untuk mencari.</p>' : "";
+    return;
+  }
+  var r = globalSearch(q);
+  var ql = q.toLowerCase();
+  var total = r.tasks.length + r.meetings.length + r.memory.length;
+  if (!total){
+    box.innerHTML = '<div class="honest-note" style="margin-top:12px">Tidak ditemukan “' + esc(q) +
+      '” di tugas, keputusan rapat, maupun Perpustakaan Memori yang sudah termuat.</div>';
+    return;
+  }
+  function group(title, items, render){
+    if (!items.length) return "";
+    return '<div class="search-group"><h3>' + esc(title) + ' (' + items.length + ')</h3>' +
+      items.slice(0, 10).map(render).join("") +
+      (items.length > 10 ? '<p class="hint">…dan ' + (items.length - 10) + ' hasil lain; persempit kata kuncinya.</p>' : "") +
+      '</div>';
+  }
+  box.innerHTML = '<div class="search-results">' +
+    group("Tugas & Arsip", r.tasks, function(t){
+      var d = divisionById(t.division);
+      return '<button type="button" class="search-hit" data-search-task="' + esc(t.id) + '">' +
+        '<span class="where">' + esc(d.name) + ' · ' + esc(statusLabel(t.status)) + '</span>' +
+        '<b>' + esc(t.title) + '</b>' +
+        '<span class="snippet">' + esc(searchSnippet(t.resultSummary || t.notes, ql)) + '</span></button>';
+    }) +
+    group("Keputusan Rapat", r.meetings, function(m){
+      return '<button type="button" class="search-hit" data-search-meeting="' + esc(m.id) + '">' +
+        '<span class="where">Ruang Rapat · ' + esc(divisionById(m.division).name) + '</span>' +
+        '<b>' + esc(m.title) + '</b>' +
+        '<span class="snippet">' + esc(searchSnippet(m.note, ql)) + '</span></button>';
+    }) +
+    group("Perpustakaan Memori", r.memory, function(m){
+      return '<button type="button" class="search-hit" data-search-memory="' + esc(m.id) + '">' +
+        '<span class="where">Memori · ' + esc(divisionById(m.division).name) + '</span>' +
+        '<b>' + esc(m.title) + '</b>' +
+        '<span class="snippet">' + esc(searchSnippet(m.body, ql)) + '</span></button>';
+    }) + '</div>';
+  box.querySelectorAll("[data-search-task]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var t = state.tasks.filter(function(x){
+        return String(x.id) === btn.getAttribute("data-search-task");
+      })[0];
+      if (t) openTaskDetail(t);
+    });
+  });
+  box.querySelectorAll("[data-search-meeting]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      switchTab("rapat");
+      $("panelRapat").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    });
+  });
+  box.querySelectorAll("[data-search-memory]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      switchTab("memori");
+      $("memorySearch").value = q;
+      renderMemory();
+      $("panelMemori").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    });
+  });
+}
+
+/* ---------- ekspor laporan siap cetak/PDF ---------- */
+function exportReportHTML(period){
+  var weekly = period === "mingguan";
+  var now = new Date();
+  var since = new Date(now.getTime() - (weekly ? 7 : 1) * 86400000);
+  function inPeriod(iso){
+    if (!iso) return false;
+    var d = new Date(iso);
+    return !isNaN(d.getTime()) && d >= since;
+  }
+  var selesai = state.tasks.filter(function(t){
+    return t.status === "selesai" && inPeriod(t.completedAt || t.updatedAt);
+  });
+  var menunggu = state.tasks.filter(function(t){ return t.status === "menunggu"; });
+  var berjalan = state.tasks.filter(function(t){
+    return t.status === "dikerjakan" || t.status === "antre" || t.status === "terjadwal";
+  });
+  var rapat = state.meetings.filter(function(m){ return inPeriod(m.createdAt); });
+  var dateStr = now.toLocaleDateString("id-ID",
+    { weekday:"long", day:"numeric", month:"long", year:"numeric" });
+  function taskRows(tasks, emptyText){
+    if (!tasks.length) return '<p class="empty">' + esc(emptyText) + '</p>';
+    return '<table><thead><tr><th>Tugas</th><th>Divisi</th><th>Status</th><th>Keterangan</th></tr></thead><tbody>' +
+      tasks.map(function(t){
+        var d = divisionById(t.division);
+        var note = t.status === "terjadwal" && t.scheduledAt
+          ? "Dikerjakan " + fmtDateTime(t.scheduledAt)
+          : (resultOf(t).text || (lastProgress(t) ? lastProgress(t).stage : ""));
+        return '<tr><td><b>' + esc(t.title) + '</b></td><td>' + esc(d.name) + ' · ' + esc(d.agent) +
+          '</td><td>' + esc(statusLabel(t.status)) + '</td><td>' + esc(String(note).slice(0, 300)) + '</td></tr>';
+      }).join("") + '</tbody></table>';
+  }
+  var divRows = state.divisionData.length
+    ? '<table><thead><tr><th>Divisi</th><th>Data</th><th>Nilai</th><th>Diperbarui</th></tr></thead><tbody>' +
+      state.divisionData.map(function(r){
+        return '<tr><td>' + esc(divisionById(r.division).name) + '</td><td>' + esc(r.label) +
+          '</td><td><b>' + esc(r.value) + '</b>' + (r.note ? '<br><span class="muted">' + esc(r.note) + '</span>' : '') +
+          '</td><td>' + esc(fmtDateTime(r.updatedAt)) + '</td></tr>';
+      }).join("") + '</tbody></table>'
+    : '<p class="empty">Belum ada data divisi yang tercatat.</p>';
+  var rapatRows = rapat.length
+    ? '<ul>' + rapat.map(function(m){
+        return '<li><b>' + esc(m.title) + '</b> — ' + esc(divisionById(m.division).name) +
+          (m.note ? '<br><span class="muted">' + esc(m.note) + '</span>' : '') + '</li>';
+      }).join("") + '</ul>'
+    : '<p class="empty">Tidak ada keputusan rapat pada periode ini.</p>';
+  return '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8">' +
+    '<title>Laporan ' + (weekly ? "Mingguan" : "Harian") + ' Kantor AI Dedi</title>' +
+    '<style>body{font-family:Georgia,serif;color:#1c2b3a;max-width:820px;margin:32px auto;padding:0 24px;line-height:1.55}' +
+    'h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;margin:26px 0 8px;border-bottom:2px solid #0f766e;padding-bottom:4px}' +
+    '.sub{color:#5b6b7c;margin:0 0 6px}.summary{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}' +
+    '.card{border:1px solid #d7e0e8;border-radius:10px;padding:10px 16px;text-align:center}' +
+    '.card b{font-size:22px;display:block}.card span{font-size:12px;color:#5b6b7c}' +
+    'table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{border:1px solid #d7e0e8;padding:7px 9px;text-align:left;vertical-align:top}' +
+    'th{background:#eef4f7}.empty{color:#5b6b7c}.muted{color:#5b6b7c;font-size:12.5px}' +
+    '.foot{margin-top:32px;color:#5b6b7c;font-size:12.5px;border-top:1px solid #d7e0e8;padding-top:10px}' +
+    '.printbar{margin:0 0 18px}.printbar button{font:inherit;padding:9px 18px;border-radius:9px;border:1px solid #0f766e;background:#0f766e;color:#fff;cursor:pointer}' +
+    '@media print{.printbar{display:none}body{margin:0 auto}}</style></head><body>' +
+    '<div class="printbar"><button onclick="window.print()">🖨️ Cetak / Simpan sebagai PDF</button></div>' +
+    '<h1>Laporan ' + (weekly ? "Mingguan" : "Harian") + ' — Kantor AI Dedi</h1>' +
+    '<p class="sub">' + esc(dateStr) + ' · ruangkantor.dedibae.my.id' +
+    (isDemo() ? ' · Mode Demo lokal' : ' · data tersinkron') + '</p>' +
+    '<div class="summary">' +
+    STATUSES.map(function(st){
+      return '<div class="card"><b>' + countBy(st.id) + '</b><span>' + esc(st.label) + '</span></div>';
+    }).join("") + '</div>' +
+    '<h2>Selesai ' + (weekly ? "7 Hari Terakhir" : "Hari Ini") + ' (' + selesai.length + ')</h2>' +
+    taskRows(selesai, "Belum ada tugas selesai pada periode ini.") +
+    '<h2>Menunggu Persetujuan Bos (' + menunggu.length + ')</h2>' +
+    taskRows(menunggu, "Tidak ada yang menunggu persetujuan.") +
+    '<h2>Berjalan, Antre &amp; Terjadwal (' + berjalan.length + ')</h2>' +
+    taskRows(berjalan, "Tidak ada tugas berjalan.") +
+    '<h2>Keputusan Rapat Periode Ini (' + rapat.length + ')</h2>' + rapatRows +
+    '<h2>Data Nyata per Divisi</h2>' + divRows +
+    '<p class="foot">Disusun otomatis oleh Poppy, Manajer Kantor AI Dedi, dari papan tugas saat laporan dibuat. ' +
+    'Angka token tidak ditampilkan kecuali dicatat manual di tugas.</p>' +
+    '</body></html>';
+}
+function exportReport(period){
+  var html = exportReportHTML(period);
+  var win = window.open("", "_blank");
+  if (win && win.document){
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+    win.focus();
+    toast("Laporan " + period + " dibuka di tab baru — ketuk Cetak / Simpan sebagai PDF di sana.");
+    return;
+  }
+  /* popup diblokir: unduh sebagai berkas HTML siap cetak */
+  var blob = new Blob([html], { type: "text/html;charset=utf-8" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "laporan-" + period + "-kantor-ai-" + todayKey() + ".html";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+  toast("Popup diblokir browser — laporan " + period + " diunduh sebagai berkas HTML siap cetak.");
+}
+
 function switchTab(tab){
   state.activeTab = tab;
   document.querySelectorAll("[data-tab]").forEach(function(btn){
@@ -3231,12 +3795,16 @@ function loadExtras(){
     }).catch(function(){ /* backend lama: panel memakai bawaan aman */ }),
     apiCall("listDivisionData", {}).then(function(d){
       state.divisionData = Array.isArray(d.divisionData) ? d.divisionData : [];
-    }).catch(function(){ state.divisionData = state.divisionData || []; })
+    }).catch(function(){ state.divisionData = state.divisionData || []; }),
+    apiCall("listTemplates", {}).then(function(d){
+      state.templates = Array.isArray(d.templates) ? d.templates : [];
+    }).catch(function(){ state.templates = state.templates || []; })
   ]).then(function(){
     extrasLoadedOnce = true;
     renderMeetings();
     renderMemory();
     renderDivisionData();
+    renderPersonalTemplates();
     if (state.activeTab === "kinerja") renderPerformance();
     if (state.activeTab === "otonomi") renderAutonomy();
   });
@@ -3254,6 +3822,7 @@ function renderAll(){
   if (state.activeTab === "kinerja") renderPerformance();
   if (state.activeTab === "otonomi") renderAutonomy();
   if (state.guest) renderGuestSummary();
+  if ($("globalSearch") && $("globalSearch").value.trim().length >= 2) renderGlobalSearch();
   renderReport();
   renderModeBanner();
 }
@@ -3294,7 +3863,7 @@ function tasksSignature(tasks){
       t.createdAt || "", t.updatedAt || "", t.completedAt || "",
       t.progress || "", t.resultSummary || "", t.resultLinks || "",
       t.outputFormat || "", t.attachmentLinks || "",
-      t.recurrence || "", t.tokenNote || "", t.qualityCheck || ""];
+      t.recurrence || "", t.tokenNote || "", t.qualityCheck || "", t.scheduledAt || ""];
   }));
 }
 function canAutoSync(){
@@ -3546,6 +4115,7 @@ function openTaskDetail(task){
     (task.outputFormat && OUTPUT_FORMATS[task.outputFormat] ? ' · Format hasil: ' + esc(OUTPUT_FORMATS[task.outputFormat]) : '') +
     (task.dueDate ? ' · Tenggat ' + esc(fmtDate(task.dueDate)) + (overdue ? ' (lewat)' : '') : '') +
     (task.recurrence && RECURRENCES[task.recurrence] ? ' · ↻ ' + esc(RECURRENCES[task.recurrence]) : '') +
+    (task.scheduledAt ? ' · ⏰ Kerjakan pada ' + esc(fmtDateTime(task.scheduledAt)) : '') +
     (String(task.tokenNote || "").trim() ? ' · Token: ' + esc(task.tokenNote) : '') + '</p>' +
     progressHTML(task) +
     (cmdNotes ? '<div class="detail-sec"><h3>Perintah / Catatan</h3><p style="white-space:pre-wrap;word-break:break-word">' + esc(cmdNotes) + '</p></div>' : '') +
@@ -3611,6 +4181,15 @@ function openTaskForm(task){
     '<div class="field"><label for="tfTokenNote">Catatan token (opsional, manual)</label>' +
     '<input id="tfTokenNote" maxlength="120" value="' + esc(t.tokenNote || "") + '" placeholder="Contoh: ±12 rb token">' +
     '<span class="hint">Diisi manual bila diketahui; kosong berarti tidak dicatat.</span></div></div>' +
+    '<div class="grid2">' +
+    '<div class="field"><label for="tfScheduled">Kerjakan pada (terjadwal, opsional)</label>' +
+    '<input id="tfScheduled" type="datetime-local" value="' + esc(String(t.scheduledAt || "").slice(0,16)) + '">' +
+    '<span class="hint">Diisi waktu masa depan = tugas ditahan Terjadwal, masuk antre otomatis saat waktunya tiba.</span></div>' +
+    '<div class="field"><label for="tfFiles">Lampirkan berkas asli (maks 5, 10 MB/berkas)</label>' +
+    '<input id="tfFiles" type="file" multiple>' +
+    '<ul class="file-list" id="tfFileList"></ul>' +
+    '<div class="upload-status" id="tfUploadStatus" aria-live="polite"></div>' +
+    '<span class="hint">Berkas tersimpan di folder Drive Anda “Kantor AI Dedi - Lampiran”, tidak dibagikan publik.</span></div></div>' +
     '<div class="field"><label for="tfResultSummary">Ringkasan hasil (diisi Poppy/divisi)</label>' +
     '<textarea id="tfResultSummary" placeholder="Hasil pekerjaan, sumber yang diperiksa, dan hal yang belum terverifikasi…">' + esc(t.resultSummary || "") + '</textarea></div>' +
     '<div class="field"><label for="tfResultLinks">Tautan hasil</label>' +
@@ -3620,6 +4199,15 @@ function openTaskForm(task){
     '</form>'
   );
   $("tfCancel").addEventListener("click", closeModal);
+  var taskFiles = [];
+  $("tfFiles").addEventListener("change", function(){
+    var existing = parseLinks(t.attachmentLinks).length;
+    taskFiles = pickFiles($("tfFiles").files, existing, $("tfUploadStatus"));
+    $("tfFileList").innerHTML = taskFiles.map(function(f){
+      return '<li><span>📎</span><span class="fname">' + esc(f.name) + '</span>' +
+        '<span class="fsize">' + esc(fmtBytes(f.size)) + '</span></li>';
+    }).join("");
+  });
   $("taskForm").addEventListener("submit", function(e){
     e.preventDefault();
     if (guardBusy()) return;
@@ -3637,18 +4225,37 @@ function openTaskForm(task){
       resultLinks: linksToJson($("tfResultLinks").value)
     };
     if (!payload.title){ toast("Judul tugas tidak boleh kosong."); return; }
+    var sched = $("tfScheduled").value;
+    payload.scheduledAt = sched ? (sched.length === 16 ? sched + ":00" : sched) : "";
     var btn = $("tfSave");
     btn.disabled = true;
     btn.innerHTML = '<span class="spinner"></span> Menyimpan…';
-    var p;
-    if (isEdit){
-      payload.id = task.id;
-      payload.status = $("tfStatus").value;
-      p = apiCall("updateTask", payload);
-    } else {
-      p = apiCall("addTask", payload);
-    }
-    mutate(p, isEdit ? "Tugas diperbarui." : "Tugas baru masuk antrean.").then(closeModal);
+    var baseLinks = parseLinks(payload.attachmentLinks);
+    uploadFiles(taskFiles, isEdit ? task.id : "", $("tfUploadStatus")).then(function(uploaded){
+      payload.attachmentLinks = JSON.stringify(baseLinks.concat(uploaded).slice(0, MAX_FILES_PER_TASK + 15));
+      var p;
+      if (isEdit){
+        payload.id = task.id;
+        payload.status = $("tfStatus").value;
+        if (payload.scheduledAt && payload.scheduledAt > new Date().toISOString().slice(0,19) &&
+            (payload.status === "antre" || payload.status === "terjadwal")){
+          payload.status = "terjadwal";
+        }
+        p = apiCall("updateTask", payload);
+      } else {
+        p = apiCall("addTask", payload);
+      }
+      return mutate(p, isEdit ? "Tugas diperbarui."
+        : (payload.scheduledAt && payload.scheduledAt > new Date().toISOString().slice(0,19)
+            ? "Tugas terjadwal tersimpan — masuk antre otomatis saat waktunya tiba."
+            : "Tugas baru masuk antrean."));
+    }).catch(function(err){
+      showAppError(err.message);
+      toast("Gagal: " + err.message);
+    }).then(function(){
+      btn.disabled = false;
+      btn.textContent = isEdit ? "Simpan Perubahan" : "Tambah Tugas";
+    }).then(closeModal);
   });
 }
 
@@ -3947,6 +4554,8 @@ function logout(){
   state.meetings = [];
   state.settings = null;
   state.divisionData = [];
+  state.templates = [];
+  commandFiles = [];
   state.guest = false;
   document.body.classList.remove("guest");
   agentTimers.forEach(clearTimeout);
@@ -3972,6 +4581,7 @@ function initStatic(){
     return '<button type="button" class="template-chip" data-template="' + i + '">' + esc(tpl.label) + '</button>';
   }).join("");
   $("filterDivision").innerHTML = '<option value="">Semua divisi</option>' + divisionOptions("").replace('value="manajer"', 'value="manajer"');
+  renderPersonalTemplates();
   $("rulesList").innerHTML = OFFICE_RULES.map(function(r){ return "<li>" + esc(r) + "</li>"; }).join("");
   $("quickLinks").innerHTML = QUICK_LINKS.map(function(l){
     return '<a class="link-card" href="' + esc(l.url) + '" target="_blank" rel="noopener"><b>' + esc(l.label) + '</b><span>' + esc(l.hint) + '</span></a>';
@@ -4053,6 +4663,13 @@ function bindEvents(){
     toast("Template terisi — lengkapi bagian [dalam kurung], lalu kirim ke Poppy.");
   });
 
+  $("commandFiles").addEventListener("change", function(){
+    var picked = pickFiles($("commandFiles").files, commandFiles.length, $("commandUploadStatus"));
+    commandFiles = commandFiles.concat(picked).slice(0, MAX_FILES_PER_TASK);
+    renderCommandFiles();
+    $("commandFiles").value = "";
+  });
+  $("saveTemplateBtn").addEventListener("click", openSaveTemplate);
   $("commandForm").addEventListener("submit", function(e){
     e.preventDefault();
     if (guardBusy()) return;
@@ -4063,20 +4680,35 @@ function bindEvents(){
     var btn = $("commandSubmit");
     btn.disabled = true;
     btn.innerHTML = '<span class="spinner"></span> Mengirim ke Poppy…';
-    mutate(apiCall("addTask", {
-      title: title,
-      division: $("commandDivision").value,
-      priority: $("commandPriority").value,
-      dueDate: $("commandDue").value || "",
-      notes: text,
-      outputFormat: $("commandOutputFormat").value,
-      recurrence: $("commandRecurrence").value,
-      attachmentLinks: linksToJson($("commandAttachments").value)
-    }), "Perintah terkirim — masuk antrean Poppy.").then(function(){
+    var sched = $("commandScheduled").value;
+    var scheduledAt = sched ? (sched.length === 16 ? sched + ":00" : sched) : "";
+    var isScheduled = !!scheduledAt && scheduledAt > new Date().toISOString().slice(0,19);
+    var baseLinks = parseLinks($("commandAttachments").value);
+    uploadFiles(commandFiles, "", $("commandUploadStatus")).then(function(uploaded){
+      return mutate(apiCall("addTask", {
+        title: title,
+        division: $("commandDivision").value,
+        priority: $("commandPriority").value,
+        dueDate: $("commandDue").value || "",
+        notes: text,
+        outputFormat: $("commandOutputFormat").value,
+        recurrence: $("commandRecurrence").value,
+        scheduledAt: scheduledAt,
+        attachmentLinks: JSON.stringify(baseLinks.concat(uploaded))
+      }), isScheduled
+        ? "Perintah terjadwal tersimpan — masuk antre otomatis pada " + fmtDateTime(scheduledAt) + "."
+        : "Perintah terkirim — masuk antrean Poppy.");
+    }).catch(function(err){
+      showAppError(err.message);
+      toast("Gagal: " + err.message);
+    }).then(function(){
       $("commandText").value = "";
       $("commandDue").value = "";
       $("commandRecurrence").value = "";
+      $("commandScheduled").value = "";
       $("commandAttachments").value = "";
+      commandFiles = [];
+      renderCommandFiles();
       btn.disabled = false;
       btn.textContent = "Kirim Perintah ke Poppy";
     });
@@ -4138,6 +4770,9 @@ function bindEvents(){
   $("memorySearch").addEventListener("input", renderMemory);
 
   $("addTaskBtn").addEventListener("click", function(){ openTaskForm(null); });
+  $("globalSearch").addEventListener("input", renderGlobalSearch);
+  $("exportDailyBtn").addEventListener("click", function(){ exportReport("harian"); });
+  $("exportWeeklyBtn").addEventListener("click", function(){ exportReport("mingguan"); });
   ["filterDivision","filterStatus"].forEach(function(id){
     $(id).addEventListener("change", renderBoard);
   });
