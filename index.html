@@ -857,7 +857,7 @@ body:not(.guest) #panelTamu{display:none!important}
           <label>Lampiran bahan (opsional)</label>
           <div class="attach-box" id="commandAttachBox">
             <p class="attach-title">📎 Unggah berkas langsung dari perangkat ini</p>
-            <p class="attach-sub">Doc, PDF, Excel, PowerPoint, foto, zip, dll. — tidak perlu membuka Google Drive dan menyalin link. Maks 5 berkas, 10 MB per berkas. Berkas tersimpan di folder Drive Anda “Kantor AI Dedi - Lampiran”, tidak dibagikan publik, dan tautannya otomatis menempel pada tugas saat perintah dikirim. Bisa juga seret &amp; letakkan berkas ke kotak ini.</p>
+            <p class="attach-sub">Doc, PDF, Excel, PowerPoint, foto, zip, dll. — tidak perlu membuka Google Drive dan menyalin link. Maks 5 berkas, 25 MB per berkas. Berkas dikirim lewat backend kantor sehingga 25 MB adalah batas aman; berkas lebih besar unggah langsung ke Google Drive lalu tempel tautannya di kolom “atau tempel tautan” di bawah. Berkas tersimpan di folder Drive Anda “Kantor AI Dedi - Lampiran”, tidak dibagikan publik, dan tautannya otomatis menempel pada tugas saat perintah dikirim. Bisa juga seret &amp; letakkan berkas ke kotak ini.</p>
             <div class="file-pick">
               <label class="btn btn-upload" for="commandFiles" style="cursor:pointer">📎 Unggah Berkas</label>
               <input id="commandFiles" type="file" multiple accept=".doc,.docx,.pdf,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.jpg,.jpeg,.png,.gif,.webp,.zip,.odt,.ods,.odp,.rtf,.md,audio/*,video/*" class="hidden">
@@ -3398,7 +3398,7 @@ function setupVoice(){
    Fase 4: lampiran berkas asli, template pribadi, pencarian global,
    ekspor laporan. Perintah terjadwal memakai field scheduledAt.
    ===================================================================== */
-var MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+var MAX_UPLOAD_BYTES = 25 * 1024 * 1024; /* Fase 4.2: 25 MB per berkas (batas aman lewat backend Apps Script/base64) */
 var MAX_FILES_PER_TASK = 5;
 var BLOCKED_EXT = ["exe","bat","cmd","com","scr","msi","sh","bash","zsh","ps1",
   "js","mjs","cjs","vbs","jse","wsf","wsh","jar","apk","dll","so","dylib","php","py","rb","pl","cgi"];
@@ -3414,7 +3414,7 @@ function fileProblem(file){
   var ext = (String(file.name || "").match(/\.([A-Za-z0-9]+)$/) || [])[1];
   ext = ext ? ext.toLowerCase() : "";
   if (BLOCKED_EXT.indexOf(ext) >= 0) return "tipe ." + ext + " tidak boleh diunggah demi keamanan";
-  if (file.size > MAX_UPLOAD_BYTES) return "terlalu besar (" + fmtBytes(file.size) + ", maks 10 MB)";
+  if (file.size > MAX_UPLOAD_BYTES) return "terlalu besar (" + fmtBytes(file.size) + ", maks 25 MB). Berkas di atas 25 MB: unggah langsung ke Google Drive, lalu tempel tautannya di kolom \u201catau tempel tautan\u201d";
   if (!file.size) return "berkas kosong";
   return "";
 }
@@ -4236,7 +4236,7 @@ function openTaskForm(task){
     '<div class="field"><label>Lampiran bahan</label>' +
     '<div class="attach-box" id="tfAttachBox">' +
     '<p class="attach-title">📎 Unggah berkas langsung</p>' +
-    '<p class="attach-sub">Doc, PDF, Excel, PowerPoint, foto, zip, dll. Maks 5 berkas, 10 MB per berkas. Berkas tersimpan di folder Drive Anda “Kantor AI Dedi - Lampiran”, tidak dibagikan publik, dan tautannya otomatis menempel pada tugas saat disimpan. Bisa seret &amp; letakkan berkas ke kotak ini.</p>' +
+    '<p class="attach-sub">Doc, PDF, Excel, PowerPoint, foto, zip, dll. Maks 5 berkas, 25 MB per berkas (batas aman lewat backend kantor). Berkas lebih besar: unggah langsung ke Google Drive lalu tempel tautannya di kolom “atau tempel tautan”. Berkas tersimpan di folder Drive Anda “Kantor AI Dedi - Lampiran”, tidak dibagikan publik, dan tautannya otomatis menempel pada tugas saat disimpan. Bisa seret &amp; letakkan berkas ke kotak ini.</p>' +
     '<div class="file-pick"><label class="btn btn-upload" for="tfFiles" style="cursor:pointer">📎 Unggah Berkas</label>' +
     '<input id="tfFiles" type="file" multiple accept=.doc,.docx,.pdf,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.jpg,.jpeg,.png,.gif,.webp,.zip,.odt,.ods,.odp,.rtf,.md,audio/*,video/* class="hidden"></div>' +
     '<ul class="file-list" id="tfFileList"></ul>' +
