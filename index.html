@@ -584,6 +584,54 @@ button:disabled{opacity:.55;cursor:wait}
 @media(prefers-reduced-motion:reduce){
   .scene *, .scene *::before, .scene *::after{animation-duration:.001s!important;animation-iteration-count:1!important}
 }
+
+/* ---------- Fase 2: tab, rapat, memori, kalender, kinerja ---------- */
+.tabbar{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 0}
+.tabbar button{
+  border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 15px;
+  font-size:13.5px;font-weight:700;color:#33465a;cursor:pointer;min-height:40px;
+}
+.tabbar button[aria-selected="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.tabbar .tab-count{background:rgba(15,118,110,.12);border-radius:999px;padding:1px 8px;margin-left:6px;font-size:12px}
+.tabbar button[aria-selected="true"] .tab-count{background:rgba(255,255,255,.25)}
+.standup-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 14px}
+.standup-card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#f8fbfc}
+.standup-card .num{font-size:24px;font-weight:800;line-height:1}
+.standup-card .lbl{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:4px;line-height:1.4}
+.standup-list{margin:0 0 6px;padding-left:18px;font-size:13.5px;line-height:1.65}
+.record-list{display:flex;flex-direction:column;gap:10px}
+.record{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff}
+.record h4{margin:0 0 5px;font-size:14.5px;line-height:1.4}
+.record .meta{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 7px}
+.record p{margin:0 0 8px;font-size:13.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word;color:#33465a}
+.record .row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.record .dates{font-size:12px;color:var(--muted);margin:0 0 8px}
+.mem-group{margin:0 0 18px}
+.mem-group>h3{font-size:14px;margin:0 0 9px;color:var(--teal-dark)}
+.cal-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.cal-head h3{margin:0;font-size:16px;text-transform:capitalize}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-dow{font-size:11.5px;font-weight:800;color:var(--muted);text-align:center;text-transform:uppercase;letter-spacing:.05em;padding:2px 0}
+.cal-day{border:1px solid var(--line);border-radius:10px;min-height:78px;padding:6px;background:#fff;overflow:hidden}
+.cal-day.other{background:#f3f6f8;color:#9db0bf}
+.cal-day.today{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.cal-day .dnum{font-size:12px;font-weight:800;margin:0 0 4px}
+.cal-task{display:block;font-size:11px;line-height:1.35;border-radius:6px;padding:2px 6px;margin:0 0 4px;
+  background:var(--chip);color:#243447;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-task.overdue{background:#fdecec;color:#7f1d1d}
+.cal-task.selesai{background:#eef2f5;color:#64748b;text-decoration:line-through}
+@media(max-width:640px){.cal-day{min-height:56px}.cal-task{font-size:10px}}
+.bar-row{display:grid;grid-template-columns:minmax(120px,190px) 1fr 44px;gap:10px;align-items:center;margin:0 0 8px;font-size:13px}
+.bar-row .bar-label{font-weight:600;line-height:1.35}
+.bar-track{height:14px;border-radius:999px;background:#e2ebf1;overflow:hidden;display:flex}
+.bar-seg{height:100%}
+.bar-row .bar-val{font-weight:800;text-align:right}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:0 0 12px}
+.legend .dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:0 0 16px}
+.honest-note{background:#fff7e8;border:1px solid #f3ddae;border-radius:11px;padding:11px 13px;font-size:13px;line-height:1.6;color:#6b4a12;margin:0 0 12px}
+.chip.repeat{background:#e0f2fe;color:#075985}
+.chip.token{background:#f3e8ff;color:#6b21a8}
 </style>
 </head>
 <body>
@@ -721,6 +769,10 @@ button:disabled{opacity:.55;cursor:wait}
             <label for="commandOutputFormat">Format hasil yang diminta</label>
             <select id="commandOutputFormat"></select>
           </div>
+          <div class="field" style="margin:0;min-width:190px">
+            <label for="commandRecurrence">Pengulangan</label>
+            <select id="commandRecurrence"></select>
+          </div>
           <button class="btn btn-primary" type="submit" id="commandSubmit" style="min-height:46px;padding:10px 22px">Kirim Perintah ke Poppy</button>
         </div>
       </form>
@@ -756,6 +808,80 @@ button:disabled{opacity:.55;cursor:wait}
         </div>
       </div>
       <div class="board" id="board"></div>
+    </section>
+
+    <nav class="tabbar" role="tablist" aria-label="Ruang tambahan kantor">
+      <button type="button" role="tab" data-tab="rapat" aria-selected="true">🧑‍🤝‍🧑 Ruang Rapat &amp; Standup</button>
+      <button type="button" role="tab" data-tab="memori" aria-selected="false">📚 Perpustakaan Memori</button>
+      <button type="button" role="tab" data-tab="kalender" aria-selected="false">🗓️ Kalender</button>
+      <button type="button" role="tab" data-tab="kinerja" aria-selected="false">📊 Dashboard Kinerja</button>
+    </nav>
+
+    <section class="panel" id="panelRapat" aria-labelledby="rapatTitle">
+      <div class="panel-head">
+        <div>
+          <h2 id="rapatTitle">Ruang Rapat &amp; Standup Pagi</h2>
+          <p class="panel-sub">Ringkasan harian otomatis dari papan tugas. Catat keputusan rapat di sini, lalu ubah jadi tugas antre dengan satu klik.</p>
+        </div>
+        <div class="spacer"></div>
+        <button class="btn btn-primary" type="button" id="standupBtn">Minta Ringkasan Standup ke Poppy</button>
+      </div>
+      <div id="standupSummary"></div>
+      <h3 style="font-size:15px;margin:16px 0 10px">Keputusan Rapat</h3>
+      <form id="meetingForm">
+        <div class="command-grid">
+          <div class="field" style="margin:0">
+            <label for="meetingTitle">Keputusan</label>
+            <input id="meetingTitle" required maxlength="280" placeholder="Contoh: Prioritas minggu ini menyelesaikan revisi Bab 3">
+          </div>
+          <div class="field" style="margin:0">
+            <label for="meetingDivision">Divisi penanggung jawab</label>
+            <select id="meetingDivision"></select>
+          </div>
+        </div>
+        <div class="field" style="margin:12px 0 0">
+          <label for="meetingNote">Catatan rapat (opsional)</label>
+          <textarea id="meetingNote" style="min-height:56px" placeholder="Konteks keputusan, siapa melakukan apa, tenggat yang disepakati…"></textarea>
+        </div>
+        <div style="margin-top:12px">
+          <button class="btn btn-primary" type="submit" id="meetingSubmit">Catat Keputusan</button>
+        </div>
+      </form>
+      <div class="record-list" id="meetingList" style="margin-top:16px"></div>
+    </section>
+
+    <section class="panel hidden" id="panelMemori" aria-labelledby="memoriTitle">
+      <div class="panel-head">
+        <div>
+          <h2 id="memoriTitle">Perpustakaan Memori</h2>
+          <p class="panel-sub">Catatan pengetahuan per divisi — keputusan, SOP, dan pelajaran dari pekerjaan sebelumnya, supaya kantor tidak mengulang dari nol. Poppy boleh membaca dan menambah catatan hasil kerja; mengubah/menghapus hanya Anda.</p>
+        </div>
+        <div class="spacer"></div>
+        <button class="btn btn-primary" type="button" id="addMemoryBtn">+ Tambah Catatan</button>
+      </div>
+      <div class="filters">
+        <div class="field">
+          <label for="memoryFilterDivision">Filter divisi</label>
+          <select id="memoryFilterDivision"><option value="">Semua divisi</option></select>
+        </div>
+        <div class="field" style="flex:1;min-width:190px">
+          <label for="memorySearch">Cari catatan</label>
+          <input id="memorySearch" type="search" placeholder="Ketik kata kunci…">
+        </div>
+      </div>
+      <div id="memoryList"></div>
+    </section>
+
+    <section class="panel hidden" id="panelKalender" aria-labelledby="kalenderTitle">
+      <h2 id="kalenderTitle">Kalender Tugas</h2>
+      <p class="panel-sub">Tenggat tugas per bulan. Tugas berulang yang disetujui selesai otomatis membuat tugas berikutnya dengan tenggat digeser.</p>
+      <div id="calendarBox"></div>
+    </section>
+
+    <section class="panel hidden" id="panelKinerja" aria-labelledby="kinerjaTitle">
+      <h2 id="kinerjaTitle">Dashboard Kinerja</h2>
+      <p class="panel-sub">Statistik nyata dari papan tugas: beban per divisi, kecepatan selesai, dan tingkat persetujuan/revisi.</p>
+      <div id="performanceBox"></div>
     </section>
 
     <section class="panel" aria-labelledby="reportTitle">
@@ -884,6 +1010,12 @@ var STATUSES = [
   { id:"selesai", label:"Selesai", color:"#94a3b8" }
 ];
 var PRIORITIES = { rendah:"Rendah", sedang:"Sedang", tinggi:"Tinggi" };
+var RECURRENCES = {
+  "": "Tidak berulang",
+  harian: "Berulang harian",
+  mingguan: "Berulang mingguan",
+  bulanan: "Berulang bulanan"
+};
 var OUTPUT_FORMATS = {
   "": "Bebas — Poppy yang menentukan",
   ringkasan: "Ringkasan singkat",
@@ -949,6 +1081,9 @@ var LS = {
   pinRemember:"ruangkantor.pinRemember",
   demoTasks:"ruangkantor.demoTasks",
   demoSeeded:"ruangkantor.demoSeeded",
+  demoMemory:"ruangkantor.demoMemory",
+  demoMeetings:"ruangkantor.demoMeetings",
+  demoSeeded2:"ruangkantor.demoSeededFase2",
   mode:"ruangkantor.mode"
 };
 var SS = { pin:"ruangkantor.pinSession" };
@@ -963,6 +1098,10 @@ var state = {
   backendUrl: (lsGet(LS.backend) || "").trim(),
   pin: "",
   tasks: [],
+  memory: [],
+  meetings: [],
+  activeTab: "rapat",
+  calCursor: null, /* {year, month} bulan kalender yang ditampilkan */
   mode: lsGet(LS.mode) || "siang",
   paused: false,
   zoom: 1,
@@ -1167,6 +1306,39 @@ function outputFormatOptions(selected){
       esc(OUTPUT_FORMATS[k]) + '</option>';
   }).join("");
 }
+function recurrenceOptions(selected){
+  return Object.keys(RECURRENCES).map(function(k){
+    return '<option value="' + esc(k) + '"' + ((selected || "") === k ? " selected" : "") + '>' +
+      esc(RECURRENCES[k]) + '</option>';
+  }).join("");
+}
+/* Kunci tanggal lokal yyyy-MM-dd (bukan UTC, agar "hari ini" tepat). */
+function dateKeyOf(d){
+  var m = d.getMonth() + 1, day = d.getDate();
+  return d.getFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (day < 10 ? "0" : "") + day;
+}
+function todayKey(){ return dateKeyOf(new Date()); }
+/* Geser tenggat sesuai pola pengulangan (cermin logika backend,
+   dipakai Mode Demo dan backend lama yang belum Fase 2). */
+function shiftDueDateJS(dueDate, recurrence){
+  var base;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dueDate || "")){
+    var p = dueDate.split("-");
+    base = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  } else {
+    base = new Date(); base.setHours(0,0,0,0);
+  }
+  if (recurrence === "harian") base.setDate(base.getDate() + 1);
+  else if (recurrence === "mingguan") base.setDate(base.getDate() + 7);
+  else if (recurrence === "bulanan"){
+    var hari = base.getDate();
+    base.setDate(1);
+    base.setMonth(base.getMonth() + 1);
+    var hariTerakhir = new Date(base.getFullYear(), base.getMonth() + 1, 0).getDate();
+    base.setDate(Math.min(hari, hariTerakhir));
+  }
+  return dateKeyOf(base);
+}
 
 var toastTimer = null;
 function toast(msg){
@@ -1210,7 +1382,7 @@ function demoSeedIfNeeded(){
         { stage:"Diterima — antre di papan", at:iso(0,8) },
         { stage:"Memeriksa situs satu per satu", at:iso(0,8), note:"Contoh tahap progres dari Poppy." }
       ]),
-      resultSummary:"", resultLinks:"[]", outputFormat:"laporan", attachmentLinks:"[]",
+      resultSummary:"", resultLinks:"[]", outputFormat:"laporan", attachmentLinks:"[]", recurrence:"", tokenNote:"",
       createdAt:iso(0,8), updatedAt:iso(0,8), completedAt:"" },
     { id:"demo-2", uid:"demo-uid-2", title:"Contoh: pantun pembuka acara wisuda", division:"konten", priority:"sedang",
       dueDate:"", status:"menunggu",
@@ -1222,13 +1394,13 @@ function demoSeedIfNeeded(){
       ]),
       resultSummary:"Contoh ringkasan hasil terpisah dari catatan perintah. Sumber: draf Dimas. Belum terverifikasi: tidak ada.",
       resultLinks:JSON.stringify([{ label:"dedibae.my.id", url:"https://dedibae.my.id" }]),
-      outputFormat:"naskah", attachmentLinks:"[]",
+      outputFormat:"naskah", attachmentLinks:"[]", recurrence:"", tokenNote:"",
       createdAt:iso(1,10), updatedAt:iso(0,7), completedAt:"" },
     { id:"demo-3", uid:"demo-uid-3", title:"Contoh: ringkasan literatur ChatGPT Voice", division:"riset", priority:"sedang",
       dueDate:"", status:"antre",
       notes:"Contoh tugas antre untuk Sinta.",
       progress:JSON.stringify([{ stage:"Diterima — antre di papan", at:iso(0,9) }]),
-      resultSummary:"", resultLinks:"[]", outputFormat:"laporan", attachmentLinks:"[]",
+      resultSummary:"", resultLinks:"[]", outputFormat:"laporan", attachmentLinks:"[]", recurrence:"", tokenNote:"",
       createdAt:iso(0,9), updatedAt:iso(0,9), completedAt:"" },
     { id:"demo-4", uid:"demo-uid-4", title:"Contoh: laporan cek situs minggu lalu", division:"data", priority:"rendah",
       dueDate:"", status:"selesai",
@@ -1240,11 +1412,77 @@ function demoSeedIfNeeded(){
         { stage:"Disetujui Bos — selesai", at:iso(2,15) }
       ]),
       resultSummary:"Contoh hasil akhir yang sudah disetujui Bos.",
-      resultLinks:"[]", outputFormat:"laporan", attachmentLinks:"[]",
+      resultLinks:"[]", outputFormat:"laporan", attachmentLinks:"[]", recurrence:"", tokenNote:"",
       createdAt:iso(3,9), updatedAt:iso(2,15), completedAt:iso(2,15) }
   ];
   demoSave(seed);
   lsSet(LS.demoSeeded, "1");
+}
+
+/* ---------- Mode Demo Fase 2: memori & keputusan rapat contoh ---------- */
+function demoLoadList(key){
+  try{
+    var raw = lsGet(key);
+    if (raw) return JSON.parse(raw) || [];
+  }catch(e){}
+  return [];
+}
+function demoSaveList(key, list){ lsSet(key, JSON.stringify(list)); }
+function demoSeedFase2IfNeeded(){
+  if (lsGet(LS.demoSeeded2)) return;
+  var now = new Date();
+  function iso(daysAgo, h){
+    var d = new Date(now.getTime() - daysAgo*86400000);
+    d.setHours(h || 9, 0, 0, 0);
+    return d.toISOString();
+  }
+  function dueIn(days){ return dateKeyOf(new Date(now.getTime() + days*86400000)); }
+  /* lengkapi tugas demo lama dengan contoh pengulangan & catatan token */
+  var tasks = demoLoad();
+  tasks.forEach(function(t){
+    if (t.recurrence == null) t.recurrence = "";
+    if (t.tokenNote == null) t.tokenNote = "";
+    if (t.id === "demo-1"){ t.recurrence = "mingguan"; if (!t.dueDate) t.dueDate = dueIn(2); }
+    if (t.id === "demo-3" && !t.dueDate) t.dueDate = dueIn(5);
+    if (t.id === "demo-4" && !t.tokenNote) t.tokenNote = "contoh catatan manual: ±8 rb token";
+  });
+  if (!tasks.some(function(t){ return t.id === "demo-5"; })){
+    tasks.push({
+      id:"demo-5", uid:"demo-uid-5", title:"Contoh: standup pagi mingguan", division:"manajer",
+      priority:"sedang", dueDate:dueIn(1), status:"menunggu",
+      notes:"Contoh tugas berulang mingguan. Setujui tugas ini dan lihat tugas berikutnya otomatis masuk antrean dengan tenggat +7 hari.",
+      progress:JSON.stringify([
+        { stage:"Diterima — antre di papan (pengulangan mingguan)", at:iso(6,7) },
+        { stage:"Menunggu persetujuan Bos", at:iso(0,7) }
+      ]),
+      resultSummary:"Contoh ringkasan standup minggu ini.", resultLinks:"[]",
+      outputFormat:"ringkasan", attachmentLinks:"[]",
+      recurrence:"mingguan", tokenNote:"",
+      createdAt:iso(6,7), updatedAt:iso(0,7), completedAt:""
+    });
+  }
+  demoSave(tasks);
+  if (!demoLoadList(LS.demoMemory).length){
+    demoSaveList(LS.demoMemory, [
+      { id:"demo-mem-1", division:"riset", title:"Contoh: instrumen QESE yang dipakai",
+        body:"Contoh catatan memori divisi Riset. Self-efficacy memakai subskala speaking QESE 8 item (skala 1–7), bukan 12 item 1–5 seperti draf awal proposal.",
+        link:"", createdAt:iso(4,10), updatedAt:iso(4,10) },
+      { id:"demo-mem-2", division:"data", title:"Contoh: pola pemasangan website GitHub Pages",
+        body:"Contoh catatan memori divisi Data. Unggah index.html dengan nama persis, CNAME jangan disentuh, backend Apps Script di-deploy sebagai New version agar URL tetap.",
+        link:"https://ruangkantor.dedibae.my.id", createdAt:iso(2,11), updatedAt:iso(2,11) },
+      { id:"demo-mem-3", division:"manajer", title:"Contoh: aturan persetujuan kantor",
+        body:"Contoh catatan memori Manajer. Kirim pesan, publikasi, pembayaran, penghapusan, dan perubahan situs live selalu menunggu persetujuan Bos.",
+        link:"", createdAt:iso(1,9), updatedAt:iso(1,9) }
+    ]);
+  }
+  if (!demoLoadList(LS.demoMeetings).length){
+    demoSaveList(LS.demoMeetings, [
+      { id:"demo-rapat-1", title:"Contoh keputusan: fokus minggu ini revisi proposal + Speaking Lab",
+        note:"Contoh keputusan rapat. Klik “Jadikan Tugas” untuk mengubahnya jadi tugas antre di papan.",
+        division:"riset", status:"terbuka", taskId:"", createdAt:iso(0,7), updatedAt:iso(0,7) }
+    ]);
+  }
+  lsSet(LS.demoSeeded2, "1");
 }
 
 function apiCall(action, payload, pinOverride){
@@ -1301,10 +1539,74 @@ function demoApi(action, payload, pin){
     throw new Error("PIN demo salah. Mode Demo memakai PIN 1234.");
   }
   demoSeedIfNeeded();
+  demoSeedFase2IfNeeded();
   var tasks = demoLoad();
   var now = new Date().toISOString();
   if (action === "login") return { ok:true };
   if (action === "listTasks") return { ok:true, tasks: tasks };
+  if (action === "listMemory") return { ok:true, memory: demoLoadList(LS.demoMemory) };
+  if (action === "listMeetings") return { ok:true, meetings: demoLoadList(LS.demoMeetings) };
+  if (action === "addMemory" || action === "updateMemory" || action === "deleteMemory"){
+    var mem = demoLoadList(LS.demoMemory);
+    if (action === "addMemory"){
+      var rec = {
+        id: "demo-mem-" + Date.now().toString(36) + Math.floor(Math.random()*999),
+        division: payload.division || "manajer",
+        title: String(payload.title || "").trim(),
+        body: payload.body || "",
+        link: safeHttpUrl(payload.link || ""),
+        createdAt: now, updatedAt: now
+      };
+      if (!rec.title) throw new Error("Judul catatan memori tidak boleh kosong.");
+      mem.unshift(rec);
+      demoSaveList(LS.demoMemory, mem);
+      return { ok:true, memory: rec };
+    }
+    var foundMem = null;
+    mem.forEach(function(m){ if (String(m.id) === String(payload.id)) foundMem = m; });
+    if (!foundMem) throw new Error("Catatan memori tidak ditemukan di data demo.");
+    if (action === "deleteMemory"){
+      demoSaveList(LS.demoMemory, mem.filter(function(m){ return String(m.id) !== String(payload.id); }));
+      return { ok:true };
+    }
+    ["division","title","body"].forEach(function(k){
+      if (payload[k] != null) foundMem[k] = payload[k];
+    });
+    if (payload.link != null) foundMem.link = safeHttpUrl(payload.link || "");
+    foundMem.updatedAt = now;
+    demoSaveList(LS.demoMemory, mem);
+    return { ok:true, memory: foundMem };
+  }
+  if (action === "addMeeting" || action === "updateMeeting" || action === "deleteMeeting"){
+    var meets = demoLoadList(LS.demoMeetings);
+    if (action === "addMeeting"){
+      var meet = {
+        id: "demo-rapat-" + Date.now().toString(36) + Math.floor(Math.random()*999),
+        title: String(payload.title || "").trim(),
+        note: payload.note || "",
+        division: payload.division || "manajer",
+        status: "terbuka", taskId: "",
+        createdAt: now, updatedAt: now
+      };
+      if (!meet.title) throw new Error("Judul keputusan rapat tidak boleh kosong.");
+      meets.unshift(meet);
+      demoSaveList(LS.demoMeetings, meets);
+      return { ok:true, meeting: meet };
+    }
+    var foundMeet = null;
+    meets.forEach(function(m){ if (String(m.id) === String(payload.id)) foundMeet = m; });
+    if (!foundMeet) throw new Error("Keputusan rapat tidak ditemukan di data demo.");
+    if (action === "deleteMeeting"){
+      demoSaveList(LS.demoMeetings, meets.filter(function(m){ return String(m.id) !== String(payload.id); }));
+      return { ok:true };
+    }
+    ["title","note","division","status","taskId"].forEach(function(k){
+      if (payload[k] != null) foundMeet[k] = payload[k];
+    });
+    foundMeet.updatedAt = now;
+    demoSaveList(LS.demoMeetings, meets);
+    return { ok:true, meeting: foundMeet };
+  }
   if (action === "addTask"){
     var task = {
       id: "demo-" + Date.now().toString(36) + Math.floor(Math.random()*999),
@@ -1320,6 +1622,8 @@ function demoApi(action, payload, pin){
       resultLinks: payload.resultLinks || "[]",
       outputFormat: payload.outputFormat || "",
       attachmentLinks: payload.attachmentLinks || "[]",
+      recurrence: RECURRENCES[payload.recurrence] && payload.recurrence ? payload.recurrence : "",
+      tokenNote: payload.tokenNote || "",
       createdAt: now, updatedAt: now, completedAt: ""
     };
     if (!task.title) throw new Error("Judul tugas tidak boleh kosong.");
@@ -1331,17 +1635,37 @@ function demoApi(action, payload, pin){
     var found = null;
     tasks.forEach(function(t){ if (t.id === payload.id) found = t; });
     if (!found) throw new Error("Tugas tidak ditemukan di data demo.");
+    var oldStatus = found.status;
     if (payload.status != null && payload.status !== found.status && payload.progress == null){
       found.progress = appendProgressJson(found, stageLabelForStatus(payload.status));
     }
     ["title","division","priority","dueDate","notes","status","progress",
-     "resultSummary","resultLinks","outputFormat","attachmentLinks"].forEach(function(k){
+     "resultSummary","resultLinks","outputFormat","attachmentLinks",
+     "recurrence","tokenNote"].forEach(function(k){
       if (payload[k] != null) found[k] = payload[k];
     });
     if (!found.uid) found.uid = "demo-uid-" + Date.now().toString(36);
     found.updatedAt = now;
     if (found.status === "selesai" && !found.completedAt) found.completedAt = now;
     if (found.status !== "selesai") found.completedAt = "";
+    /* tugas berulang baru disetujui selesai: buat tugas berikutnya */
+    if (oldStatus !== "selesai" && found.status === "selesai" &&
+        ["harian","mingguan","bulanan"].indexOf(found.recurrence) >= 0){
+      var nextTask = {
+        id: "demo-" + Date.now().toString(36) + Math.floor(Math.random()*999),
+        uid: "demo-uid-" + Date.now().toString(36) + Math.floor(Math.random()*99999),
+        title: found.title, division: found.division, priority: found.priority,
+        dueDate: shiftDueDateJS(found.dueDate, found.recurrence),
+        status: "antre", notes: found.notes,
+        progress: JSON.stringify([{ stage:"Diterima — antre di papan (pengulangan " + found.recurrence + ")", at:now }]),
+        resultSummary: "", resultLinks: "[]",
+        outputFormat: found.outputFormat || "", attachmentLinks: found.attachmentLinks || "[]",
+        recurrence: found.recurrence, tokenNote: "",
+        createdAt: now, updatedAt: now, completedAt: ""
+      };
+      tasks.unshift(nextTask);
+      found.nextRecurringId = nextTask.id;
+    }
     demoSave(tasks);
     return { ok:true, task: found };
   }
@@ -1888,6 +2212,12 @@ function taskCardHTML(t){
   if (t.dueDate){
     h += '<span class="chip ' + (overdue ? "overdue" : "due") + '">Tenggat ' + esc(fmtDate(t.dueDate)) + (overdue ? " (lewat)" : "") + '</span>';
   }
+  if (t.recurrence && RECURRENCES[t.recurrence]){
+    h += '<span class="chip repeat">↻ ' + esc(RECURRENCES[t.recurrence]) + '</span>';
+  }
+  if (String(t.tokenNote || "").trim()){
+    h += '<span class="chip token">Token: ' + esc(t.tokenNote) + '</span>';
+  }
   h += '</div>';
   var cmdNotes = commandNotesOf(t);
   if (cmdNotes) h += '<p class="notes">' + esc(cmdNotes) + '</p>';
@@ -1911,6 +2241,7 @@ function taskCardHTML(t){
     }).join("") +
     '</select>' +
     '<button type="button" class="btn btn-small" data-act="detail">Detail</button>' +
+    '<button type="button" class="btn btn-small" data-act="handover" title="Serahkan tugas ini ke divisi lain">Serahkan…</button>' +
     '<button type="button" class="btn btn-small" data-act="edit">Edit</button>' +
     '<button type="button" class="btn btn-small btn-danger" data-act="delete">Hapus</button>' +
     '</div>';
@@ -1959,6 +2290,7 @@ function renderBoard(){
         if (act === "approve") approveTask(task);
         else if (act === "revise") openRevise(task);
         else if (act === "detail") openTaskDetail(task);
+        else if (act === "handover") openHandover(task);
         else if (act === "edit") openTaskForm(task);
         else if (act === "delete") openDelete(task);
       });
@@ -1998,19 +2330,438 @@ function buildReport(){
   section("MENUNGGU PERSETUJUAN BOS:", state.tasks.filter(function(t){ return t.status === "menunggu"; }));
   section("SEDANG DIKERJAKAN:", state.tasks.filter(function(t){ return t.status === "dikerjakan"; }));
   section("ANTRE:", state.tasks.filter(function(t){ return t.status === "antre"; }));
-  var todayKey = today.toISOString().slice(0,10);
+  var tk = todayKey();
   section("SELESAI HARI INI:", state.tasks.filter(function(t){
-    return t.status === "selesai" && String(t.completedAt || "").slice(0,10) === todayKey;
+    return t.status === "selesai" && String(t.completedAt || "").slice(0,10) === tk;
   }));
   lines.push("— Poppy, Manajer Kantor");
   return lines.join("\n");
 }
 function renderReport(){ $("reportBox").textContent = buildReport(); }
 
+/* =====================================================================
+   Fase 2: Ruang Rapat & Standup, Memori, Kalender, Kinerja
+   ===================================================================== */
+function tasksCreatedToday(){
+  var k = todayKey();
+  return state.tasks.filter(function(t){ return String(t.createdAt || "").slice(0,10) === k; });
+}
+function tasksCompletedToday(){
+  var k = todayKey();
+  return state.tasks.filter(function(t){
+    return t.status === "selesai" && String(t.completedAt || "").slice(0,10) === k;
+  });
+}
+function standupTaskListHTML(title, tasks, emptyText){
+  var h = '<h3 style="font-size:14px;margin:12px 0 6px">' + esc(title) + ' (' + tasks.length + ')</h3>';
+  if (!tasks.length) return h + '<p style="color:var(--muted);font-size:13.5px;margin:0">' + esc(emptyText) + '</p>';
+  return h + '<ul class="standup-list">' + tasks.slice(0, 8).map(function(t){
+    var d = divisionById(t.division);
+    return '<li><b>' + esc(t.title) + '</b> — ' + esc(d.name) + ' · ' + esc(d.agent) +
+      (t.dueDate ? ' · tenggat ' + esc(fmtDate(t.dueDate)) : '') + '</li>';
+  }).join("") + (tasks.length > 8 ? '<li>…dan ' + (tasks.length - 8) + ' tugas lain di papan.</li>' : '') + '</ul>';
+}
+function renderStandup(){
+  var box = $("standupSummary");
+  if (!box) return;
+  var overdue = state.tasks.filter(isOverdue);
+  var dueToday = state.tasks.filter(function(t){
+    return t.dueDate === todayKey() && t.status !== "selesai";
+  });
+  var cards = [
+    { num: tasksCreatedToday().length, lbl:"Tugas baru hari ini" },
+    { num: countBy("antre"), lbl:"Antre menunggu dikerjakan" },
+    { num: countBy("dikerjakan"), lbl:"Sedang dikerjakan" },
+    { num: countBy("menunggu"), lbl:"Menunggu persetujuan Bos" },
+    { num: tasksCompletedToday().length, lbl:"Selesai hari ini" },
+    { num: overdue.length, lbl:"Lewat tenggat" }
+  ];
+  box.innerHTML =
+    '<div class="standup-grid">' + cards.map(function(c){
+      return '<div class="standup-card"><div class="num">' + c.num + '</div>' +
+        '<div class="lbl">' + esc(c.lbl) + '</div></div>';
+    }).join("") + '</div>' +
+    standupTaskListHTML("Hasil menunggu persetujuan Anda",
+      state.tasks.filter(function(t){ return t.status === "menunggu"; }),
+      "Tidak ada hasil yang menunggu persetujuan. Kerja bagus, tim!") +
+    standupTaskListHTML("Lewat tenggat", overdue, "Tidak ada tugas lewat tenggat.") +
+    standupTaskListHTML("Tenggat hari ini", dueToday, "Tidak ada tenggat hari ini.");
+}
+function renderMeetings(){
+  var box = $("meetingList");
+  if (!box) return;
+  if (!state.meetings.length){
+    box.innerHTML = '<div class="empty">Belum ada keputusan rapat tercatat.<br>Catat keputusan pertama lewat formulir di atas.</div>';
+    return;
+  }
+  box.innerHTML = state.meetings.map(function(m){
+    var d = divisionById(m.division);
+    var done = m.status === "jadi-tugas";
+    return '<article class="record" data-meeting="' + esc(m.id) + '">' +
+      '<h4>' + esc(m.title) + '</h4>' +
+      '<div class="meta"><span class="chip" style="background:' + d.floor + ';color:#243447">' +
+        esc(d.name) + ' · ' + esc(d.agent) + '</span>' +
+      '<span class="chip ' + (done ? "" : "due") + '">' +
+        (done ? "Sudah jadi tugas" + (m.taskId ? " #" + esc(m.taskId) : "") : "Keputusan terbuka") + '</span></div>' +
+      (m.note ? '<p>' + esc(m.note) + '</p>' : '') +
+      '<div class="dates">Dicatat ' + esc(fmtDateTime(m.createdAt)) + '</div>' +
+      '<div class="row">' +
+      (done ? '' : '<button type="button" class="btn btn-primary btn-small" data-mact="toTask">➕ Jadikan Tugas</button>') +
+      '<button type="button" class="btn btn-small btn-danger" data-mact="delete">Hapus</button>' +
+      '</div></article>';
+  }).join("");
+  box.querySelectorAll("[data-meeting]").forEach(function(card){
+    var id = card.getAttribute("data-meeting");
+    var meet = state.meetings.filter(function(m){ return String(m.id) === String(id); })[0];
+    if (!meet) return;
+    card.querySelectorAll("button[data-mact]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var act = btn.getAttribute("data-mact");
+        if (act === "toTask") meetingToTask(meet);
+        else if (act === "delete") deleteMeeting(meet);
+      });
+    });
+  });
+}
+function meetingToTask(meet){
+  if (guardBusy()) return;
+  var notes = "Dari keputusan rapat " + fmtDate(meet.createdAt) + ": " + meet.title +
+    (meet.note ? "\n\nCatatan rapat:\n" + meet.note : "");
+  mutate(apiCall("addTask", {
+      title: meet.title.slice(0, 180),
+      division: meet.division || "manajer",
+      priority: "sedang",
+      notes: notes,
+      progress: JSON.stringify([{ stage:"Diterima — antre di papan (dari keputusan rapat)", at:new Date().toISOString() }])
+    }).then(function(data){
+      var taskId = data && data.task ? data.task.id : "";
+      return apiCall("updateMeeting", { id: meet.id, status: "jadi-tugas", taskId: taskId })
+        .catch(function(){ /* tugas sudah dibuat; penanda keputusan gagal tidak menggagalkan */ });
+    }),
+    "Keputusan rapat jadi tugas antre di papan.").then(loadExtras);
+}
+function deleteMeeting(meet){
+  if (guardBusy()) return;
+  openModal(
+    '<h2>Hapus Keputusan Rapat?</h2>' +
+    '<p class="modal-sub">Keputusan <b>“' + esc(meet.title) + '”</b> akan dihapus dari catatan rapat. Tugas yang sudah dibuat darinya tidak ikut terhapus.</p>' +
+    '<div class="actions"><button type="button" class="btn" id="mdelCancel">Batal</button>' +
+    '<button type="button" class="btn btn-danger" id="mdelConfirm">Ya, Hapus</button></div>'
+  );
+  $("mdelCancel").addEventListener("click", closeModal);
+  $("mdelConfirm").addEventListener("click", function(){
+    mutate(apiCall("deleteMeeting", { id: meet.id }), "Keputusan rapat dihapus.")
+      .then(closeModal).then(loadExtras);
+  });
+}
+
+function renderMemory(){
+  var box = $("memoryList");
+  if (!box) return;
+  var fd = $("memoryFilterDivision").value;
+  var q = $("memorySearch").value.trim().toLowerCase();
+  var list = state.memory.filter(function(m){
+    if (fd && m.division !== fd) return false;
+    if (q && (String(m.title||"") + " " + String(m.body||"")).toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  });
+  if (!list.length){
+    box.innerHTML = '<div class="empty">Belum ada catatan memori' +
+      (fd || q ? " yang cocok dengan filter/pencarian" : "") +
+      '.<br>Tambah catatan pertama, atau minta Poppy mencatat hasil kerja ke perpustakaan ini.</div>';
+    return;
+  }
+  var order = ["manajer"].concat(DIVISIONS.map(function(d){ return d.id; }));
+  box.innerHTML = order.map(function(divId){
+    var group = list.filter(function(m){ return m.division === divId; });
+    if (!group.length) return "";
+    var d = divisionById(divId);
+    return '<div class="mem-group"><h3>' + esc(d.name) + ' · ' + esc(d.agent) +
+      ' <span style="color:var(--muted);font-weight:600">(' + group.length + ' catatan)</span></h3>' +
+      '<div class="record-list">' + group.map(function(m){
+        var link = safeHttpUrl(m.link || "");
+        return '<article class="record" data-memory="' + esc(m.id) + '">' +
+          '<h4>' + esc(m.title) + '</h4>' +
+          (m.body ? '<p>' + esc(m.body) + '</p>' : '') +
+          (link ? '<p><a href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">↗ ' + esc(link) + '</a></p>' : '') +
+          '<div class="dates">Dicatat ' + esc(fmtDateTime(m.createdAt)) +
+          (m.updatedAt && m.updatedAt !== m.createdAt ? ' · Diperbarui ' + esc(fmtDateTime(m.updatedAt)) : '') + '</div>' +
+          '<div class="row">' +
+          '<button type="button" class="btn btn-small" data-kact="edit">Edit</button>' +
+          '<button type="button" class="btn btn-small btn-danger" data-kact="delete">Hapus</button>' +
+          '</div></article>';
+      }).join("") + '</div></div>';
+  }).join("");
+  box.querySelectorAll("[data-memory]").forEach(function(card){
+    var id = card.getAttribute("data-memory");
+    var rec = state.memory.filter(function(m){ return String(m.id) === String(id); })[0];
+    if (!rec) return;
+    card.querySelectorAll("button[data-kact]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var act = btn.getAttribute("data-kact");
+        if (act === "edit") openMemoryForm(rec);
+        else if (act === "delete") deleteMemory(rec);
+      });
+    });
+  });
+}
+function openMemoryForm(rec){
+  var isEdit = !!rec;
+  var m = rec || { division:"manajer", title:"", body:"", link:"" };
+  openModal(
+    '<h2>' + (isEdit ? "Edit Catatan Memori" : "Tambah Catatan Memori") + '</h2>' +
+    '<p class="modal-sub">Pengetahuan yang disimpan di sini bisa dibaca Poppy dan divisi terkait pada pekerjaan berikutnya.</p>' +
+    '<form id="memoryForm">' +
+    '<div class="field"><label for="memDivision">Divisi</label><select id="memDivision">' + divisionOptions(m.division) + '</select></div>' +
+    '<div class="field"><label for="memTitle">Judul catatan</label>' +
+    '<input id="memTitle" required maxlength="200" value="' + esc(m.title) + '" placeholder="Contoh: Keputusan format laporan TOEFL"></div>' +
+    '<div class="field"><label for="memBody">Isi catatan</label>' +
+    '<textarea id="memBody" placeholder="Fakta, keputusan, SOP, atau pelajaran yang perlu diingat kantor…">' + esc(m.body || "") + '</textarea></div>' +
+    '<div class="field"><label for="memLink">Tautan pendukung (opsional)</label>' +
+    '<input id="memLink" type="url" inputmode="url" value="' + esc(m.link || "") + '" placeholder="https://…">' +
+    '<span class="hint">Hanya tautan http/https yang disimpan.</span></div>' +
+    '<div class="actions"><button type="button" class="btn" id="memCancel">Batal</button>' +
+    '<button type="submit" class="btn btn-primary" id="memSave">' + (isEdit ? "Simpan Perubahan" : "Simpan Catatan") + '</button></div>' +
+    '</form>'
+  );
+  $("memCancel").addEventListener("click", closeModal);
+  $("memoryForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    if (guardBusy()) return;
+    var payload = {
+      division: $("memDivision").value,
+      title: $("memTitle").value.trim(),
+      body: $("memBody").value.trim(),
+      link: $("memLink").value.trim()
+    };
+    if (!payload.title){ toast("Judul catatan tidak boleh kosong."); return; }
+    if (payload.link && !safeHttpUrl(payload.link)){
+      toast("Tautan harus diawali http:// atau https:// — perbaiki atau kosongkan.");
+      return;
+    }
+    var btn = $("memSave");
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Menyimpan…';
+    var p = isEdit
+      ? apiCall("updateMemory", Object.assign({ id: rec.id }, payload))
+      : apiCall("addMemory", payload);
+    mutate(p, isEdit ? "Catatan memori diperbarui." : "Catatan memori tersimpan di perpustakaan.")
+      .then(closeModal).then(loadExtras);
+  });
+}
+function deleteMemory(rec){
+  if (guardBusy()) return;
+  openModal(
+    '<h2>Hapus Catatan Memori?</h2>' +
+    '<p class="modal-sub">Catatan <b>“' + esc(rec.title) + '”</b> (' + esc(divisionById(rec.division).name) +
+    ') akan dihapus permanen dari perpustakaan. Poppy tidak bisa menghapus memori — hanya Anda.</p>' +
+    '<div class="actions"><button type="button" class="btn" id="kdelCancel">Batal</button>' +
+    '<button type="button" class="btn btn-danger" id="kdelConfirm">Ya, Hapus</button></div>'
+  );
+  $("kdelCancel").addEventListener("click", closeModal);
+  $("kdelConfirm").addEventListener("click", function(){
+    mutate(apiCall("deleteMemory", { id: rec.id }), "Catatan memori dihapus.")
+      .then(closeModal).then(loadExtras);
+  });
+}
+
+function renderCalendar(){
+  var box = $("calendarBox");
+  if (!box) return;
+  var now = new Date();
+  if (!state.calCursor) state.calCursor = { year: now.getFullYear(), month: now.getMonth() };
+  var year = state.calCursor.year, month = state.calCursor.month;
+  var first = new Date(year, month, 1);
+  var startOffset = (first.getDay() + 6) % 7; /* Senin = kolom pertama */
+  var daysInMonth = new Date(year, month + 1, 0).getDate();
+  var daysPrev = new Date(year, month, 0).getDate();
+  var monthName = first.toLocaleDateString("id-ID", { month:"long", year:"numeric" });
+  var byDue = {};
+  state.tasks.forEach(function(t){
+    if (!t.dueDate) return;
+    (byDue[t.dueDate] = byDue[t.dueDate] || []).push(t);
+  });
+  var cells = "";
+  ["Sen","Sel","Rab","Kam","Jum","Sab","Min"].forEach(function(d){
+    cells += '<div class="cal-dow">' + d + '</div>';
+  });
+  for (var i = 0; i < 42; i++){
+    var dayNum, cellDate, other = false;
+    if (i < startOffset){
+      dayNum = daysPrev - startOffset + 1 + i;
+      cellDate = new Date(year, month - 1, dayNum);
+      other = true;
+    } else if (i >= startOffset + daysInMonth){
+      dayNum = i - startOffset - daysInMonth + 1;
+      cellDate = new Date(year, month + 1, dayNum);
+      other = true;
+    } else {
+      dayNum = i - startOffset + 1;
+      cellDate = new Date(year, month, dayNum);
+    }
+    var key = dateKeyOf(cellDate);
+    var dayTasks = byDue[key] || [];
+    cells += '<div class="cal-day' + (other ? " other" : "") + (key === todayKey() ? " today" : "") + '">' +
+      '<div class="dnum">' + dayNum + '</div>' +
+      dayTasks.slice(0, 3).map(function(t){
+        return '<span class="cal-task' + (isOverdue(t) ? " overdue" : "") +
+          (t.status === "selesai" ? " selesai" : "") + '" title="' + esc(t.title) + ' — ' +
+          esc(statusLabel(t.status)) + '">' + (t.recurrence ? "↻ " : "") + esc(t.title) + '</span>';
+      }).join("") +
+      (dayTasks.length > 3 ? '<span class="cal-task">+' + (dayTasks.length - 3) + ' tugas lain</span>' : '') +
+      '</div>';
+  }
+  var noDue = state.tasks.filter(function(t){ return !t.dueDate && t.status !== "selesai"; }).length;
+  box.innerHTML =
+    '<div class="cal-head"><button type="button" class="btn btn-small" id="calPrev">‹ Bulan lalu</button>' +
+    '<h3>' + esc(monthName) + '</h3>' +
+    '<button type="button" class="btn btn-small" id="calNext">Bulan depan ›</button>' +
+    '<button type="button" class="btn btn-small" id="calToday">Hari ini</button>' +
+    '<span style="color:var(--muted);font-size:13px">' + noDue + ' tugas aktif tanpa tenggat tidak tampil di kalender.</span></div>' +
+    '<div class="cal-grid">' + cells + '</div>';
+  $("calPrev").addEventListener("click", function(){
+    state.calCursor = month === 0 ? { year: year - 1, month: 11 } : { year: year, month: month - 1 };
+    renderCalendar();
+  });
+  $("calNext").addEventListener("click", function(){
+    state.calCursor = month === 11 ? { year: year + 1, month: 0 } : { year: year, month: month + 1 };
+    renderCalendar();
+  });
+  $("calToday").addEventListener("click", function(){
+    var n = new Date();
+    state.calCursor = { year: n.getFullYear(), month: n.getMonth() };
+    renderCalendar();
+  });
+}
+
+function fmtDuration(ms){
+  if (!isFinite(ms) || ms < 0) return "—";
+  var menit = Math.round(ms / 60000);
+  if (menit < 60) return menit + " menit";
+  var jam = Math.floor(menit / 60);
+  if (jam < 48) return jam + " jam" + (menit % 60 ? " " + (menit % 60) + " mnt" : "");
+  var hari = Math.floor(jam / 24);
+  return hari + " hari" + (jam % 24 ? " " + (jam % 24) + " jam" : "");
+}
+function renderPerformance(){
+  var box = $("performanceBox");
+  if (!box) return;
+  var order = ["manajer"].concat(DIVISIONS.map(function(d){ return d.id; }));
+  var statusColor = {};
+  STATUSES.forEach(function(s){ statusColor[s.id] = s.color; });
+  var maxDiv = 1;
+  var perDiv = order.map(function(divId){
+    var tasks = state.tasks.filter(function(t){ return t.division === divId; });
+    maxDiv = Math.max(maxDiv, tasks.length);
+    return { div: divisionById(divId), tasks: tasks };
+  });
+  var bars = perDiv.map(function(row){
+    var segs = STATUSES.map(function(s){
+      var n = row.tasks.filter(function(t){ return t.status === s.id; }).length;
+      if (!n) return "";
+      return '<div class="bar-seg" style="width:' + (n / maxDiv * 100) + '%;background:' + s.color +
+        '" title="' + esc(s.label) + ': ' + n + '"></div>';
+    }).join("");
+    return '<div class="bar-row"><span class="bar-label">' + esc(row.div.name) + ' · ' + esc(row.div.agent) + '</span>' +
+      '<div class="bar-track">' + segs + '</div>' +
+      '<span class="bar-val">' + row.tasks.length + '</span></div>';
+  }).join("");
+  var legend = '<div class="legend">' + STATUSES.map(function(s){
+    return '<span><span class="dot" style="background:' + s.color + '"></span>' + esc(s.label) + '</span>';
+  }).join("") + '</div>';
+
+  var selesai = state.tasks.filter(function(t){ return t.status === "selesai" && t.completedAt && t.createdAt; });
+  var durations = selesai.map(function(t){
+    return new Date(t.completedAt).getTime() - new Date(t.createdAt).getTime();
+  }).filter(function(ms){ return isFinite(ms) && ms >= 0; });
+  var avgMs = durations.length
+    ? durations.reduce(function(a,b){ return a + b; }, 0) / durations.length : NaN;
+
+  /* tingkat persetujuan/revisi dari linimasa progres */
+  var approved = 0, revised = 0, handovers = 0;
+  state.tasks.forEach(function(t){
+    progressOf(t).forEach(function(e){
+      if (e.stage.indexOf("Disetujui Bos") === 0) approved++;
+      else if (e.stage.indexOf("Revisi diminta Bos") === 0) revised++;
+      else if (e.stage.indexOf("Serah-terima:") === 0) handovers++;
+    });
+  });
+  var decisions = approved + revised;
+  var approvalRate = decisions ? Math.round(approved / decisions * 100) : null;
+
+  var tokenTasks = state.tasks.filter(function(t){ return String(t.tokenNote || "").trim(); });
+  var tokenHTML = tokenTasks.length
+    ? '<ul class="standup-list">' + tokenTasks.slice(0, 10).map(function(t){
+        return '<li><b>' + esc(t.title) + '</b> — token: ' + esc(t.tokenNote) + '</li>';
+      }).join("") + '</ul>' +
+      '<p style="color:var(--muted);font-size:13px;margin:6px 0 0">Catatan token di atas diisi manual (oleh Anda atau Poppy bila angkanya diketahui). Website tidak menghitung token sendiri.</p>'
+    : '<div class="honest-note">Pemakaian token <b>belum dicatat</b> di papan ini, jadi tidak ada angka yang ditampilkan — kantor tidak mengarang angka token. ' +
+      'Bila ingin mencatatnya, isi kolom <b>Catatan token</b> pada Edit Tugas (mis. “±12 rb token”), atau minta Poppy mengisinya bila angkanya tersedia.</div>';
+
+  var kpis = [
+    { num: state.tasks.length, lbl:"Total tugas di papan" },
+    { num: countBy("selesai"), lbl:"Selesai (disetujui Bos)" },
+    { num: durations.length ? fmtDuration(avgMs) : "—",
+      lbl:"Rata-rata waktu selesai" + (durations.length ? " dari " + durations.length + " tugas" : " (belum ada tugas selesai)") },
+    { num: approvalRate === null ? "—" : approvalRate + "%",
+      lbl:"Tingkat persetujuan langsung" + (decisions ? " (" + approved + " setuju · " + revised + " revisi)" : " (belum ada keputusan)") },
+    { num: handovers, lbl:"Serah-terima antar divisi" },
+    { num: state.memory.length, lbl:"Catatan di Perpustakaan Memori" }
+  ];
+  box.innerHTML =
+    '<div class="kpi-grid">' + kpis.map(function(k){
+      return '<div class="standup-card"><div class="num" style="font-size:21px">' + esc(k.num) + '</div>' +
+        '<div class="lbl">' + esc(k.lbl) + '</div></div>';
+    }).join("") + '</div>' +
+    '<h3 style="font-size:15px;margin:0 0 10px">Tugas per Divisi &amp; Status</h3>' + legend + bars +
+    '<h3 style="font-size:15px;margin:18px 0 10px">Catatan Pemakaian Token</h3>' + tokenHTML;
+}
+
+function switchTab(tab){
+  state.activeTab = tab;
+  document.querySelectorAll("[data-tab]").forEach(function(btn){
+    btn.setAttribute("aria-selected", btn.getAttribute("data-tab") === tab ? "true" : "false");
+  });
+  $("panelRapat").classList.toggle("hidden", tab !== "rapat");
+  $("panelMemori").classList.toggle("hidden", tab !== "memori");
+  $("panelKalender").classList.toggle("hidden", tab !== "kalender");
+  $("panelKinerja").classList.toggle("hidden", tab !== "kinerja");
+  if (tab === "kalender") renderCalendar();
+  if (tab === "kinerja") renderPerformance();
+  if (tab === "memori") renderMemory();
+  if (tab === "rapat"){ renderStandup(); renderMeetings(); }
+}
+
+/* Muat memori & keputusan rapat. Backend lama (Fase 1) belum mengenal
+   aksi ini: kegagalan ditoleransi, panel menampilkan keadaan kosong
+   dengan keterangan, fitur papan tugas tetap berjalan. */
+var extrasLoadedOnce = false;
+function loadExtras(){
+  if (!state.pin) return Promise.resolve();
+  return Promise.all([
+    apiCall("listMemory", {}).then(function(d){
+      state.memory = Array.isArray(d.memory) ? d.memory : [];
+    }).catch(function(){ state.memory = state.memory || []; }),
+    apiCall("listMeetings", {}).then(function(d){
+      state.meetings = Array.isArray(d.meetings) ? d.meetings : [];
+    }).catch(function(){ state.meetings = state.meetings || []; })
+  ]).then(function(){
+    extrasLoadedOnce = true;
+    renderMeetings();
+    renderMemory();
+    if (state.activeTab === "kinerja") renderPerformance();
+  });
+}
+
 function renderAll(){
   renderStats();
   renderScene();
   renderBoard();
+  renderStandup();
+  renderMeetings();
+  renderMemory();
+  if (state.activeTab === "kalender") renderCalendar();
+  if (state.activeTab === "kinerja") renderPerformance();
   renderReport();
   renderModeBanner();
 }
@@ -2045,7 +2796,8 @@ function tasksSignature(tasks){
       t.dueDate || "", t.status || "", t.notes || "",
       t.createdAt || "", t.updatedAt || "", t.completedAt || "",
       t.progress || "", t.resultSummary || "", t.resultLinks || "",
-      t.outputFormat || "", t.attachmentLinks || ""];
+      t.outputFormat || "", t.attachmentLinks || "",
+      t.recurrence || "", t.tokenNote || ""];
   }));
 }
 function canAutoSync(){
@@ -2116,7 +2868,12 @@ function silentRefresh(){
     var fresh = Array.isArray(data.tasks) ? data.tasks : [];
     var sig = tasksSignature(fresh);
     updateAutoSyncStatus("Otomatis · diperbarui " + autoSyncClock(), false);
-    if (sig === lastTasksSignature) return;
+    if (sig === lastTasksSignature){
+      /* papan tidak berubah: segarkan memori/rapat tiap ±60 detik saja */
+      silentRefresh.cycles = (silentRefresh.cycles || 0) + 1;
+      if (silentRefresh.cycles % 6 === 0) loadExtras();
+      return;
+    }
     var oldById = {};
     state.tasks.forEach(function(t){ oldById[String(t.id)] = t; });
     var changes = [], newOnes = [];
@@ -2154,6 +2911,7 @@ function silentRefresh(){
       renderAllPreservingView();
       if (msg) toast(msg);
     }
+    loadExtras();
   }).catch(function(){
     /* gagal di latar belakang: diam saja, coba lagi siklus berikutnya */
     if (canAutoSync()) updateAutoSyncStatus("Otomatis tertunda · mencoba lagi…", true);
@@ -2186,6 +2944,7 @@ function loadTasks(announce){
     pendingAutoToast = "";
     showAppError("");
     renderAll();
+    loadExtras();
     updateAutoSyncStatus("Otomatis · diperbarui " + autoSyncClock(), false);
     if (announce) toast("Data tugas dimuat ulang (" + state.tasks.length + " tugas).");
   }).catch(function(err){
@@ -2257,6 +3016,20 @@ function divisionOptions(selected, includeManagerLabel){
 }
 
 
+/* Riwayat serah-terima antar divisi, diambil dari linimasa progres. */
+function handoverHistoryHTML(task){
+  var entries = progressOf(task).filter(function(e){
+    return e.stage.indexOf("Serah-terima:") === 0;
+  });
+  if (!entries.length) return "";
+  return '<div class="detail-sec"><h3>Riwayat Serah-Terima</h3><ol class="timeline">' +
+    entries.map(function(e){
+      return '<li><b>' + esc(e.stage) + '</b>' +
+        (e.at ? '<span class="when">' + esc(fmtDateTime(e.at)) + '</span>' : '') +
+        (e.note ? '<span class="note">Alasan: ' + esc(e.note) + '</span>' : '') + '</li>';
+    }).join("") + '</ol></div>';
+}
+
 function openTaskDetail(task){
   var div = divisionById(task.division);
   var overdue = isOverdue(task);
@@ -2274,11 +3047,14 @@ function openTaskDetail(task){
     '<p class="modal-sub">' + esc(div.name) + ' · ' + esc(div.agent) + ' — ' + esc(statusLabel(task.status)) +
     ' · Prioritas ' + esc(PRIORITIES[task.priority] || task.priority || "Sedang") +
     (task.outputFormat && OUTPUT_FORMATS[task.outputFormat] ? ' · Format hasil: ' + esc(OUTPUT_FORMATS[task.outputFormat]) : '') +
-    (task.dueDate ? ' · Tenggat ' + esc(fmtDate(task.dueDate)) + (overdue ? ' (lewat)' : '') : '') + '</p>' +
+    (task.dueDate ? ' · Tenggat ' + esc(fmtDate(task.dueDate)) + (overdue ? ' (lewat)' : '') : '') +
+    (task.recurrence && RECURRENCES[task.recurrence] ? ' · ↻ ' + esc(RECURRENCES[task.recurrence]) : '') +
+    (String(task.tokenNote || "").trim() ? ' · Token: ' + esc(task.tokenNote) : '') + '</p>' +
     progressHTML(task) +
     (cmdNotes ? '<div class="detail-sec"><h3>Perintah / Catatan</h3><p style="white-space:pre-wrap;word-break:break-word">' + esc(cmdNotes) + '</p></div>' : '') +
     linksHTML(parseLinks(task.attachmentLinks), "Bahan / lampiran:") +
     (resultHTML(task, true) ? '<div class="detail-sec"><h3>Hasil</h3>' + resultHTML(task, true) + '</div>' : '') +
+    handoverHistoryHTML(task) +
     '<div class="detail-sec"><h3>Linimasa Progres</h3>' + timeline + '</div>' +
     '<p class="modal-sub">Dibuat ' + esc(fmtDateTime(task.createdAt)) +
     (task.updatedAt && task.updatedAt !== task.createdAt ? ' · Diperbarui ' + esc(fmtDateTime(task.updatedAt)) : '') +
@@ -2330,6 +3106,13 @@ function openTaskForm(task){
     '<div class="field"><label for="tfAttachments">Tautan bahan / lampiran</label>' +
     '<textarea id="tfAttachments" style="min-height:52px" placeholder="Satu tautan per baris (mis. Google Drive)">' + esc(linksToText(t.attachmentLinks)) + '</textarea>' +
     '<span class="hint">Lampiran berupa tautan, bukan unggah berkas.</span></div></div>' +
+    '<div class="grid2">' +
+    '<div class="field"><label for="tfRecurrence">Pengulangan</label>' +
+    '<select id="tfRecurrence">' + recurrenceOptions(t.recurrence || "") + '</select>' +
+    '<span class="hint">Tugas berulang yang disetujui selesai otomatis membuat tugas berikutnya.</span></div>' +
+    '<div class="field"><label for="tfTokenNote">Catatan token (opsional, manual)</label>' +
+    '<input id="tfTokenNote" maxlength="120" value="' + esc(t.tokenNote || "") + '" placeholder="Contoh: ±12 rb token">' +
+    '<span class="hint">Diisi manual bila diketahui; kosong berarti tidak dicatat.</span></div></div>' +
     '<div class="field"><label for="tfResultSummary">Ringkasan hasil (diisi Poppy/divisi)</label>' +
     '<textarea id="tfResultSummary" placeholder="Hasil pekerjaan, sumber yang diperiksa, dan hal yang belum terverifikasi…">' + esc(t.resultSummary || "") + '</textarea></div>' +
     '<div class="field"><label for="tfResultLinks">Tautan hasil</label>' +
@@ -2350,6 +3133,8 @@ function openTaskForm(task){
       notes: $("tfNotes").value.trim(),
       outputFormat: $("tfOutputFormat").value,
       attachmentLinks: linksToJson($("tfAttachments").value),
+      recurrence: $("tfRecurrence").value,
+      tokenNote: $("tfTokenNote").value.trim(),
       resultSummary: $("tfResultSummary").value.trim(),
       resultLinks: linksToJson($("tfResultLinks").value)
     };
@@ -2414,6 +3199,42 @@ function openRevise(task){
         progress: appendProgressJson(task, "Revisi diminta Bos — kembali antre", note)
       }),
       "Revisi terkirim — tugas kembali antre.").then(closeModal);
+  });
+}
+
+/* Serah-terima antar divisi: ganti divisi + catat di linimasa. */
+function openHandover(task){
+  var from = divisionById(task.division);
+  openModal(
+    '<h2>Serahkan ke Divisi Lain</h2>' +
+    '<p class="modal-sub">Tugas <b>“' + esc(task.title) + '”</b> saat ini di <b>' +
+    esc(from.name) + ' · ' + esc(from.agent) + '</b>. Serah-terima tercatat di linimasa progres dan terlihat di Detail.</p>' +
+    '<form id="handoverForm">' +
+    '<div class="field"><label for="handoverDivision">Divisi tujuan</label>' +
+    '<select id="handoverDivision">' + divisionOptions(task.division) + '</select></div>' +
+    '<div class="field"><label for="handoverReason">Alasan serah-terima</label>' +
+    '<textarea id="handoverReason" required placeholder="Contoh: Hasil riset sudah siap, lanjut ke Dimas untuk dijadikan naskah."></textarea></div>' +
+    '<div class="actions"><button type="button" class="btn" id="handoverCancel">Batal</button>' +
+    '<button type="submit" class="btn btn-primary" id="handoverSubmit">Serahkan Tugas</button></div></form>'
+  );
+  $("handoverCancel").addEventListener("click", closeModal);
+  $("handoverForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    if (guardBusy()) return;
+    var target = $("handoverDivision").value;
+    var reason = $("handoverReason").value.trim();
+    if (!reason){ toast("Tulis alasan serah-terimanya dulu."); return; }
+    if (target === task.division){ toast("Divisi tujuan sama dengan divisi sekarang — pilih divisi lain."); return; }
+    var to = divisionById(target);
+    var stage = "Serah-terima: " + from.name + " (" + from.agent + ") → " + to.name + " (" + to.agent + ")";
+    var btn = $("handoverSubmit");
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Menyerahkan…';
+    mutate(apiCall("updateTask", {
+        id: task.id, division: target,
+        progress: appendProgressJson(task, stage, reason)
+      }),
+      "Tugas diserahkan ke " + to.name + " · " + to.agent + ".").then(closeModal);
   });
 }
 
@@ -2622,6 +3443,8 @@ function logout(){
   lsDel(LS.pinRemember);
   state.pin = "";
   state.tasks = [];
+  state.memory = [];
+  state.meetings = [];
   agentTimers.forEach(clearTimeout);
   agentTimers = [];
   if (patrolTimer) clearTimeout(patrolTimer);
@@ -2638,6 +3461,9 @@ function logout(){
 function initStatic(){
   $("commandDivision").innerHTML = divisionOptions("manajer", "Poppy yang bagi (Manajer)");
   $("commandOutputFormat").innerHTML = outputFormatOptions("");
+  $("commandRecurrence").innerHTML = recurrenceOptions("");
+  $("meetingDivision").innerHTML = divisionOptions("manajer");
+  $("memoryFilterDivision").innerHTML = '<option value="">Semua divisi</option>' + divisionOptions("");
   $("templateChips").innerHTML = COMMAND_TEMPLATES.map(function(tpl, i){
     return '<button type="button" class="template-chip" data-template="' + i + '">' + esc(tpl.label) + '</button>';
   }).join("");
@@ -2740,15 +3566,61 @@ function bindEvents(){
       dueDate: $("commandDue").value || "",
       notes: text,
       outputFormat: $("commandOutputFormat").value,
+      recurrence: $("commandRecurrence").value,
       attachmentLinks: linksToJson($("commandAttachments").value)
     }), "Perintah terkirim — masuk antrean Poppy.").then(function(){
       $("commandText").value = "";
       $("commandDue").value = "";
+      $("commandRecurrence").value = "";
       $("commandAttachments").value = "";
       btn.disabled = false;
       btn.textContent = "Kirim Perintah ke Poppy";
     });
   });
+
+  document.querySelectorAll("[data-tab]").forEach(function(btn){
+    btn.addEventListener("click", function(){ switchTab(btn.getAttribute("data-tab")); });
+  });
+  $("standupBtn").addEventListener("click", function(){
+    if (guardBusy()) return;
+    var overdue = state.tasks.filter(isOverdue).length;
+    var text = "Buatkan ringkasan standup pagi kantor hari ini untuk saya:\n" +
+      "- " + countBy("antre") + " antre, " + countBy("dikerjakan") + " dikerjakan, " +
+      countBy("menunggu") + " menunggu persetujuan saya, " + tasksCompletedToday().length +
+      " selesai hari ini, " + overdue + " lewat tenggat.\n" +
+      "Sebutkan prioritas hari ini per divisi, risiko/tenggat terdekat, dan rekomendasi keputusan yang perlu saya ambil. " +
+      "Bila ada pelajaran penting, catat juga ke Perpustakaan Memori divisi terkait.";
+    mutate(apiCall("addTask", {
+      title: "Ringkasan standup pagi — " + new Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"}),
+      division: "manajer",
+      priority: "tinggi",
+      notes: text,
+      outputFormat: "ringkasan",
+      progress: JSON.stringify([{ stage:"Diterima — antre di papan (permintaan standup)", at:new Date().toISOString() }])
+    }), "Permintaan standup terkirim ke Poppy — masuk antrean Manajer.");
+  });
+  $("meetingForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    if (guardBusy()) return;
+    var title = $("meetingTitle").value.trim();
+    if (!title){ toast("Tulis keputusannya dulu."); return; }
+    var btn = $("meetingSubmit");
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Mencatat…';
+    mutate(apiCall("addMeeting", {
+      title: title,
+      note: $("meetingNote").value.trim(),
+      division: $("meetingDivision").value
+    }), "Keputusan rapat tercatat.").then(function(){
+      $("meetingTitle").value = "";
+      $("meetingNote").value = "";
+      btn.disabled = false;
+      btn.textContent = "Catat Keputusan";
+    }).then(loadExtras);
+  });
+  $("addMemoryBtn").addEventListener("click", function(){ openMemoryForm(null); });
+  $("memoryFilterDivision").addEventListener("change", renderMemory);
+  $("memorySearch").addEventListener("input", renderMemory);
 
   $("addTaskBtn").addEventListener("click", function(){ openTaskForm(null); });
   ["filterDivision","filterStatus"].forEach(function(id){
