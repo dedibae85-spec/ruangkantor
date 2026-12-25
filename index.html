@@ -632,6 +632,45 @@ button:disabled{opacity:.55;cursor:wait}
 .honest-note{background:#fff7e8;border:1px solid #f3ddae;border-radius:11px;padding:11px 13px;font-size:13px;line-height:1.6;color:#6b4a12;margin:0 0 12px}
 .chip.repeat{background:#e0f2fe;color:#075985}
 .chip.token{background:#f3e8ff;color:#6b21a8}
+
+/* ---------- Fase 3: otonomi, cek mutu, data divisi, suara, tamu ---------- */
+.quality-box{background:#f0f9ff;border:1px solid #bae6fd;border-radius:11px;padding:10px 12px;margin:0 0 10px}
+.quality-box h5{margin:0 0 7px;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:#075985}
+.quality-list{list-style:none;margin:0;padding:0;font-size:13.5px;line-height:1.55}
+.quality-list li{padding:2px 0}
+.quality-list .q-ok{color:#15803d;font-weight:800}
+.quality-list .q-warn{color:#b45309;font-weight:800}
+.quality-list .q-note{color:#42566a}
+.autonomy-row{display:grid;grid-template-columns:1fr minmax(190px,250px);gap:12px;align-items:center;
+  border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 9px;background:#fff}
+@media(max-width:640px){.autonomy-row{grid-template-columns:1fr}}
+.autonomy-row b{font-size:14.5px}
+.autonomy-row p{margin:3px 0 0;font-size:13px;color:var(--muted);line-height:1.55}
+.autonomy-row select{min-height:42px;padding:8px 11px;border:1px solid #c3d2de;border-radius:10px;background:#fff;width:100%;font-weight:700}
+.autonomy-row select.lv-otomatis{border-color:#86efac;background:#f0fdf4}
+.autonomy-row select.lv-draf{border-color:#fcd34d;background:#fffbeb}
+.autonomy-row select.lv-persetujuan{border-color:#fca5a5;background:#fef2f2}
+.divdata-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:11px}
+.divdata-card{border:1px solid var(--line);border-radius:13px;padding:13px 15px;background:#fff}
+.divdata-card h3{margin:0 0 8px;font-size:14.5px}
+.divdata-row{border-top:1px dashed var(--line);padding:8px 0 2px}
+.divdata-row:first-of-type{border-top:none}
+.divdata-row .dl{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.divdata-row .dv{font-size:19px;font-weight:800;line-height:1.3;word-break:break-word}
+.divdata-row .dn{font-size:13px;color:#33465a;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.divdata-row .dm{font-size:11.5px;color:var(--muted);margin-top:2px}
+.divdata-empty{color:var(--muted);font-size:13.5px;line-height:1.6;margin:0}
+.voice-row{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:9px}
+.voice-status{font-size:12.5px;color:var(--muted);line-height:1.5}
+.voice-status.listening{color:#b91c1c;font-weight:700}
+.guest-banner{background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3;border-radius:12px;
+  padding:11px 14px;font-size:13.5px;line-height:1.6;margin:0 0 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+body.guest #panelCommand,body.guest #panelBoard,body.guest #panelReport,
+body.guest .tabbar,body.guest #panelRapat,body.guest #panelMemori,
+body.guest #panelKalender,body.guest #panelOtonomi,
+body.guest #refreshBtn,body.guest #appSettingsBtn,body.guest #logoutBtn,
+body.guest #autoSyncStatus{display:none!important}
+body:not(.guest) #panelTamu{display:none!important}
 </style>
 </head>
 <body>
@@ -661,6 +700,7 @@ button:disabled{opacity:.55;cursor:wait}
       <div class="login-actions">
         <button class="btn btn-primary" type="submit" id="loginBtn">Masuk Kantor</button>
         <button class="btn btn-ghost" type="button" id="toggleSettingsBtn" aria-expanded="false">Pengaturan Backend</button>
+        <button class="btn btn-ghost" type="button" id="guestLoginBtn">👀 Lihat sebagai Tamu (tanpa PIN, hanya-lihat)</button>
       </div>
     </form>
 
@@ -680,7 +720,7 @@ button:disabled{opacity:.55;cursor:wait}
       </div>
     </div>
 
-    <p class="login-foot">ruangkantor.dedibae.my.id · Isi kantor hanya tampil setelah PIN benar.</p>
+    <p class="login-foot">ruangkantor.dedibae.my.id · Isi kantor hanya tampil setelah PIN benar. Mode Tamu hanya menampilkan visual kantor dan ringkasan umum, tanpa data tugas.</p>
   </section>
 </main>
 
@@ -702,6 +742,7 @@ button:disabled{opacity:.55;cursor:wait}
       </nav>
       <span class="sync-status hidden" id="autoSyncStatus" title="Papan tugas diperbarui otomatis dari backend tiap 10 detik">Pembaruan otomatis aktif</span>
       <button class="btn btn-small" type="button" id="refreshBtn" title="Muat ulang data tugas">↻ Muat Ulang</button>
+      <button class="btn btn-small" type="button" id="guestBtn" title="Tampilkan kantor untuk tamu: visual dan ringkasan umum saja, tanpa isi tugas">👀 Mode Tamu</button>
       <button class="btn btn-small" type="button" id="appSettingsBtn">Backend</button>
       <button class="btn btn-small btn-danger" type="button" id="logoutBtn">Keluar</button>
     </div>
@@ -712,6 +753,12 @@ button:disabled{opacity:.55;cursor:wait}
     <div id="appError"></div>
 
     <section class="stats" id="stats" aria-label="Statistik tugas"></section>
+
+    <section class="panel" id="panelTamu" aria-labelledby="tamuTitle">
+      <h2 id="tamuTitle">Ringkasan Kantor untuk Tamu</h2>
+      <p class="panel-sub">Mode Tamu hanya-lihat: visual kantor, divisi, dan jumlah tugas per divisi/status. Isi perintah, hasil, dan data pribadi tidak ditampilkan, dan tidak ada yang bisa diubah dari mode ini.</p>
+      <div id="guestSummary"></div>
+    </section>
 
     <section class="panel" aria-labelledby="officeTitle">
       <div class="panel-head">
@@ -732,7 +779,7 @@ button:disabled{opacity:.55;cursor:wait}
       </div>
     </section>
 
-    <section class="panel" aria-labelledby="commandTitle">
+    <section class="panel" id="panelCommand" aria-labelledby="commandTitle">
       <h2 id="commandTitle">Kotak Perintah ke Manajer</h2>
       <p class="panel-sub">Tulis perintah untuk Poppy, atau ketuk template divisi untuk mengisi otomatis. Perintah langsung masuk papan tugas sebagai tugas <b>Antre</b> — tanpa salin-tempel. Pilih divisi tertentu, atau biarkan Poppy yang membagi.</p>
       <div class="template-chips" id="templateChips" aria-label="Template perintah per divisi"></div>
@@ -741,6 +788,10 @@ button:disabled{opacity:.55;cursor:wait}
           <div class="field" style="margin:0">
             <label for="commandText">Perintah</label>
             <textarea id="commandText" placeholder="Contoh: Cek live semua website saya dan laporkan yang bermasalah" required></textarea>
+            <div class="voice-row">
+              <button class="btn btn-small" type="button" id="voiceBtn" aria-pressed="false">🎙️ Perintah Suara</button>
+              <span class="voice-status" id="voiceStatus">Ketuk mikrofon, ucapkan perintahnya, periksa teksnya, baru kirim — tidak terkirim otomatis.</span>
+            </div>
           </div>
           <div class="field" style="margin:0">
             <label for="commandDivision">Tujuan divisi</label>
@@ -778,7 +829,7 @@ button:disabled{opacity:.55;cursor:wait}
       </form>
     </section>
 
-    <section class="panel" aria-labelledby="boardTitle">
+    <section class="panel" id="panelBoard" aria-labelledby="boardTitle">
       <div class="panel-head">
         <div>
           <h2 id="boardTitle">Papan Tugas</h2>
@@ -815,6 +866,8 @@ button:disabled{opacity:.55;cursor:wait}
       <button type="button" role="tab" data-tab="memori" aria-selected="false">📚 Perpustakaan Memori</button>
       <button type="button" role="tab" data-tab="kalender" aria-selected="false">🗓️ Kalender</button>
       <button type="button" role="tab" data-tab="kinerja" aria-selected="false">📊 Dashboard Kinerja</button>
+      <button type="button" role="tab" data-tab="datadivisi" aria-selected="false">📌 Data Nyata Divisi</button>
+      <button type="button" role="tab" data-tab="otonomi" aria-selected="false">🛡️ Pengaturan Otonomi</button>
     </nav>
 
     <section class="panel" id="panelRapat" aria-labelledby="rapatTitle">
@@ -884,7 +937,29 @@ button:disabled{opacity:.55;cursor:wait}
       <div id="performanceBox"></div>
     </section>
 
-    <section class="panel" aria-labelledby="reportTitle">
+    <section class="panel hidden" id="panelDataDivisi" aria-labelledby="dataDivisiTitle">
+      <div class="panel-head">
+        <div>
+          <h2 id="dataDivisiTitle">Panel Data Nyata per Divisi</h2>
+          <p class="panel-sub">Angka ringkas tiap divisi yang diperbarui Poppy saat memeriksa (atau Anda edit manual). Ini data tampilan — bukan data pribadi peserta, mahasiswa, atau klien. Kosong berarti belum diperbarui, bukan nol.</p>
+        </div>
+        <div class="spacer"></div>
+        <button class="btn btn-primary" type="button" id="addDivisionDataBtn">+ Tambah / Edit Data</button>
+      </div>
+      <div id="divisionDataBox"></div>
+    </section>
+
+    <section class="panel hidden" id="panelOtonomi" aria-labelledby="otonomiTitle">
+      <h2 id="otonomiTitle">Pengaturan Otonomi Bertingkat</h2>
+      <p class="panel-sub">Batas kerja Poppy per jenis tindakan. Bawaan aman persis gerbang persetujuan kantor selama ini — Fase 3 tidak melonggarkan apa pun secara bawaan. Hanya Anda (PIN Bos) yang bisa mengubahnya; Poppy hanya membaca pengaturan ini. Mengubah level adalah panduan kerja Poppy dan tidak membuka izin backend baru: Kunci Poppy tetap tidak bisa menghapus, menyetujui, atau mengubah pengaturan.</p>
+      <div id="autonomyBox"></div>
+      <div style="margin-top:12px;display:flex;gap:9px;flex-wrap:wrap">
+        <button class="btn btn-primary" type="button" id="saveAutonomyBtn">Simpan Pengaturan Otonomi</button>
+        <button class="btn" type="button" id="resetAutonomyBtn">Kembalikan Bawaan Aman</button>
+      </div>
+    </section>
+
+    <section class="panel" id="panelReport" aria-labelledby="reportTitle">
       <div class="panel-head">
         <div>
           <h2 id="reportTitle">Laporan Harian</h2>
@@ -1062,6 +1137,47 @@ var QUICK_LINKS = [
   { label:"survey.dedibae.my.id", url:"https://survey.dedibae.my.id", hint:"Portal Survei" },
   { label:"mengaji.dedibae.my.id", url:"https://mengaji.dedibae.my.id", hint:"Belajar Al-Qur'an" }
 ];
+/* ---------- Fase 3: otonomi, data divisi ---------- */
+var AUTONOMY_LEVELS = {
+  otomatis: "Otomatis — Poppy boleh langsung",
+  draf: "Siapkan draf, Bos setujui",
+  persetujuan: "Selalu persetujuan Bos"
+};
+var AUTONOMY_DEFAULTS = [
+  { key:"cek-data", label:"Mengecek data & situs (baca saja)", level:"otomatis",
+    note:"Poppy boleh memeriksa data/situs dan melaporkan hasilnya tanpa izin tiap kali." },
+  { key:"baca-antrean", label:"Membaca antrean & papan tugas", level:"otomatis",
+    note:"Poppy membaca perintah Bos di papan untuk dikerjakan." },
+  { key:"tulis-progres-hasil", label:"Menulis progres, hasil & cek mutu ke tugas", level:"otomatis",
+    note:"Status bergerak Antre → Dikerjakan → Menunggu Persetujuan; persetujuan akhir tetap Bos." },
+  { key:"tambah-memori", label:"Menambah catatan Perpustakaan Memori", level:"otomatis",
+    note:"Poppy mencatat pelajaran hasil kerja; mengubah/menghapus memori hanya Bos." },
+  { key:"perbarui-data-divisi", label:"Memperbarui panel Data Nyata per Divisi", level:"otomatis",
+    note:"Data tampilan ringkas per divisi (bukan data pribadi peserta/mahasiswa/klien)." },
+  { key:"kirim-pesan", label:"Mengirim pesan/email ke orang lain", level:"draf",
+    note:"Poppy menyiapkan draf lengkap; pengiriman menunggu persetujuan Bos." },
+  { key:"publikasi", label:"Mempublikasikan konten/materi", level:"draf",
+    note:"Poppy menyiapkan draf siap terbit; publikasi menunggu persetujuan Bos." },
+  { key:"ubah-situs-live", label:"Mengubah situs live", level:"draf",
+    note:"Poppy menyiapkan paket perubahan siap unggah; unggah/perubahan live menunggu persetujuan Bos." },
+  { key:"bayar", label:"Membayar / transaksi keuangan", level:"persetujuan",
+    note:"Selalu persetujuan Bos, tanpa kecuali." },
+  { key:"hapus-data", label:"Menghapus data", level:"persetujuan",
+    note:"Selalu persetujuan Bos; backend pun menolak penghapusan oleh Kunci Poppy." }
+];
+/* Label placeholder panel data per divisi — label saja, tanpa nilai.
+   Nilai hanya muncul bila Poppy/Bos benar-benar mengisinya. */
+var DIVISION_DATA_LABELS = {
+  manajer:["Tugas menunggu persetujuan Bos"],
+  riset:["Progres disertasi","Status portal survei"],
+  mengajar:["Kelas aktif EduHub"],
+  ules:["Pendaftar TOEFL","Peserta sudah lunas"],
+  taiwan:["Leads Study Bridge"],
+  konten:["Latihan public speaking"],
+  fotografi:["Status website","Foto di galeri"],
+  admin:["Tenggat terdekat"],
+  data:["Status website","Backup terakhir"]
+};
 var SPEECH = {
   Sinta:["Cek data dulu…","Literatur ini pas.","Siap, Bos!"],
   Bima:["Siapkan materi…","Kelas berikutnya siap.","Siap, Bos!"],
@@ -1084,6 +1200,9 @@ var LS = {
   demoMemory:"ruangkantor.demoMemory",
   demoMeetings:"ruangkantor.demoMeetings",
   demoSeeded2:"ruangkantor.demoSeededFase2",
+  demoSettings:"ruangkantor.demoSettings",
+  demoDivisionData:"ruangkantor.demoDivisionData",
+  demoSeeded3:"ruangkantor.demoSeededFase3",
   mode:"ruangkantor.mode"
 };
 var SS = { pin:"ruangkantor.pinSession" };
@@ -1100,6 +1219,9 @@ var state = {
   tasks: [],
   memory: [],
   meetings: [],
+  settings: null, /* null = belum dimuat; render memakai bawaan aman */
+  divisionData: [],
+  guest: false,
   activeTab: "rapat",
   calCursor: null, /* {year, month} bulan kalender yang ditampilkan */
   mode: lsGet(LS.mode) || "siang",
@@ -1290,6 +1412,30 @@ function progressHTML(t){
       (last.note ? '<br>' + esc(last.note) : '') + '</div>';
   }
   return h + '</div>';
+}
+function qualityOf(t){
+  return parseJsonArray(t && t.qualityCheck).filter(function(e){
+    return e && typeof e === "object" && String(e.item || "").trim();
+  }).slice(0, 20).map(function(e){
+    return {
+      item: String(e.item).trim(),
+      status: e.status === "perlu perhatian" ? "perlu perhatian" : "lulus",
+      catatan: String(e.catatan || "").trim()
+    };
+  });
+}
+function qualityHTML(t){
+  var items = qualityOf(t);
+  if (!items.length) return "";
+  var perlu = items.filter(function(e){ return e.status === "perlu perhatian"; }).length;
+  return '<div class="quality-box"><h5>✓ Cek Mutu Pemeriksa' +
+    (perlu ? " — " + perlu + " perlu perhatian" : " — semua lulus") + '</h5>' +
+    '<ul class="quality-list">' + items.map(function(e){
+      var warn = e.status === "perlu perhatian";
+      return '<li><span class="' + (warn ? "q-warn" : "q-ok") + '">' + (warn ? "⚠" : "✓") + '</span> ' +
+        esc(e.item) + ' — <b>' + esc(e.status) + '</b>' +
+        (e.catatan ? ' <span class="q-note">(' + esc(e.catatan) + ')</span>' : '') + '</li>';
+    }).join("") + '</ul></div>';
 }
 function resultHTML(t, detail){
   var result = resultOf(t);
@@ -1485,6 +1631,45 @@ function demoSeedFase2IfNeeded(){
   lsSet(LS.demoSeeded2, "1");
 }
 
+/* ---------- Mode Demo Fase 3: otonomi & data divisi contoh ---------- */
+function demoSeedFase3IfNeeded(){
+  if (lsGet(LS.demoSeeded3)) return;
+  var now = new Date();
+  function iso(daysAgo, h){
+    var d = new Date(now.getTime() - daysAgo*86400000);
+    d.setHours(h || 9, 0, 0, 0);
+    return d.toISOString();
+  }
+  var tasks = demoLoad();
+  tasks.forEach(function(t){
+    if (t.qualityCheck == null) t.qualityCheck = "[]";
+    if (t.id === "demo-2" && t.qualityCheck === "[]"){
+      t.qualityCheck = JSON.stringify([
+        { item:"Pantun sesuai acara wisuda", status:"lulus", catatan:"Contoh cek mutu demo" },
+        { item:"Bridging ke sambutan rektor", status:"lulus", catatan:"" },
+        { item:"Nama pejabat yang disebut", status:"perlu perhatian", catatan:"Contoh: pastikan ejaan nama sebelum dipakai" }
+      ]);
+    }
+  });
+  demoSave(tasks);
+  if (!demoLoadList(LS.demoSettings).length){
+    demoSaveList(LS.demoSettings, AUTONOMY_DEFAULTS.map(function(d){
+      return { key:d.key, label:d.label, level:d.level, note:d.note, updatedAt:iso(1,9) };
+    }));
+  }
+  if (!demoLoadList(LS.demoDivisionData).length){
+    demoSaveList(LS.demoDivisionData, [
+      { division:"ules", label:"Pendaftar TOEFL", value:"(contoh demo)",
+        note:"Contoh data demo — di kantor sungguhan Poppy mengisi angka nyata hasil pemeriksaan.",
+        updatedAt:iso(0,8), updatedBy:"Poppy" },
+      { division:"data", label:"Status website", value:"(contoh demo) semua situs normal",
+        note:"Contoh data demo dari cek live terakhir.",
+        updatedAt:iso(0,8), updatedBy:"Poppy" }
+    ]);
+  }
+  lsSet(LS.demoSeeded3, "1");
+}
+
 function apiCall(action, payload, pinOverride){
   payload = payload || {};
   var pin = pinOverride != null ? pinOverride : state.pin;
@@ -1540,12 +1725,52 @@ function demoApi(action, payload, pin){
   }
   demoSeedIfNeeded();
   demoSeedFase2IfNeeded();
+  demoSeedFase3IfNeeded();
   var tasks = demoLoad();
   var now = new Date().toISOString();
   if (action === "login") return { ok:true };
   if (action === "listTasks") return { ok:true, tasks: tasks };
   if (action === "listMemory") return { ok:true, memory: demoLoadList(LS.demoMemory) };
   if (action === "listMeetings") return { ok:true, meetings: demoLoadList(LS.demoMeetings) };
+  if (action === "listSettings") return { ok:true, settings: demoLoadList(LS.demoSettings) };
+  if (action === "updateSettings"){
+    var known = {};
+    AUTONOMY_DEFAULTS.forEach(function(d){ known[d.key] = d; });
+    var saved = {};
+    demoLoadList(LS.demoSettings).forEach(function(x){ saved[x.key] = x; });
+    (payload.settings || []).forEach(function(item){
+      if (!item || !known[item.key]) return;
+      if (!AUTONOMY_LEVELS[item.level]) throw new Error("Level otonomi tidak valid untuk " + item.key + ".");
+      saved[item.key] = { key:item.key, label:known[item.key].label, level:item.level,
+        note:known[item.key].note, updatedAt:now };
+    });
+    var outSettings = AUTONOMY_DEFAULTS.map(function(d){ return saved[d.key] || d; });
+    demoSaveList(LS.demoSettings, outSettings);
+    return { ok:true, settings: outSettings };
+  }
+  if (action === "listDivisionData") return { ok:true, divisionData: demoLoadList(LS.demoDivisionData) };
+  if (action === "updateDivisionData" || action === "deleteDivisionData"){
+    var ddata = demoLoadList(LS.demoDivisionData);
+    var dlabel = String(payload.label || "").trim();
+    if (!payload.division || !dlabel) throw new Error("Divisi dan label data tidak boleh kosong.");
+    if (action === "deleteDivisionData"){
+      demoSaveList(LS.demoDivisionData, ddata.filter(function(r){
+        return !(r.division === payload.division && r.label === dlabel);
+      }));
+      return { ok:true };
+    }
+    var drec = { division:payload.division, label:dlabel,
+      value:String(payload.value == null ? "" : payload.value).trim(),
+      note:String(payload.note || "").trim(), updatedAt:now, updatedBy:"Bos" };
+    var replaced = false;
+    ddata = ddata.map(function(r){
+      if (r.division === drec.division && r.label === drec.label){ replaced = true; return drec; }
+      return r;
+    });
+    if (!replaced) ddata.push(drec);
+    demoSaveList(LS.demoDivisionData, ddata);
+    return { ok:true, record: drec };
+  }
   if (action === "addMemory" || action === "updateMemory" || action === "deleteMemory"){
     var mem = demoLoadList(LS.demoMemory);
     if (action === "addMemory"){
@@ -1624,6 +1849,7 @@ function demoApi(action, payload, pin){
       attachmentLinks: payload.attachmentLinks || "[]",
       recurrence: RECURRENCES[payload.recurrence] && payload.recurrence ? payload.recurrence : "",
       tokenNote: payload.tokenNote || "",
+      qualityCheck: payload.qualityCheck || "[]",
       createdAt: now, updatedAt: now, completedAt: ""
     };
     if (!task.title) throw new Error("Judul tugas tidak boleh kosong.");
@@ -1641,7 +1867,7 @@ function demoApi(action, payload, pin){
     }
     ["title","division","priority","dueDate","notes","status","progress",
      "resultSummary","resultLinks","outputFormat","attachmentLinks",
-     "recurrence","tokenNote"].forEach(function(k){
+     "recurrence","tokenNote","qualityCheck"].forEach(function(k){
       if (payload[k] != null) found[k] = payload[k];
     });
     if (!found.uid) found.uid = "demo-uid-" + Date.now().toString(36);
@@ -1660,7 +1886,7 @@ function demoApi(action, payload, pin){
         progress: JSON.stringify([{ stage:"Diterima — antre di papan (pengulangan " + found.recurrence + ")", at:now }]),
         resultSummary: "", resultLinks: "[]",
         outputFormat: found.outputFormat || "", attachmentLinks: found.attachmentLinks || "[]",
-        recurrence: found.recurrence, tokenNote: "",
+        recurrence: found.recurrence, tokenNote: "", qualityCheck: "[]",
         createdAt: now, updatedAt: now, completedAt: ""
       };
       tasks.unshift(nextTask);
@@ -2224,6 +2450,7 @@ function taskCardHTML(t){
   h += linksHTML(parseLinks(t.attachmentLinks), "Bahan:");
   h += progressHTML(t);
   h += resultHTML(t, false);
+  h += qualityHTML(t);
   h += '<div class="dates">Dibuat ' + esc(fmtDateTime(t.createdAt));
   if (t.updatedAt && t.updatedAt !== t.createdAt) h += ' · Diperbarui ' + esc(fmtDateTime(t.updatedAt));
   if (t.completedAt) h += ' · Selesai ' + esc(fmtDateTime(t.completedAt));
@@ -2689,7 +2916,8 @@ function renderPerformance(){
   var decisions = approved + revised;
   var approvalRate = decisions ? Math.round(approved / decisions * 100) : null;
 
-  var tokenTasks = state.tasks.filter(function(t){ return String(t.tokenNote || "").trim(); });
+  var tokenTasks = state.guest ? [] :
+    state.tasks.filter(function(t){ return String(t.tokenNote || "").trim(); });
   var tokenHTML = tokenTasks.length
     ? '<ul class="standup-list">' + tokenTasks.slice(0, 10).map(function(t){
         return '<li><b>' + esc(t.title) + '</b> — token: ' + esc(t.tokenNote) + '</li>';
@@ -2717,6 +2945,255 @@ function renderPerformance(){
     '<h3 style="font-size:15px;margin:18px 0 10px">Catatan Pemakaian Token</h3>' + tokenHTML;
 }
 
+/* =====================================================================
+   Fase 3: Pengaturan Otonomi, Panel Data Divisi, Mode Tamu, Suara
+   ===================================================================== */
+function currentSettings(){
+  var saved = {};
+  (state.settings || []).forEach(function(x){ if (x && x.key) saved[x.key] = x; });
+  return AUTONOMY_DEFAULTS.map(function(d){
+    var x = saved[d.key];
+    return { key:d.key, label:d.label, note:d.note,
+      level: x && AUTONOMY_LEVELS[x.level] ? x.level : d.level,
+      updatedAt: x ? (x.updatedAt || "") : "" };
+  });
+}
+function renderAutonomy(){
+  var box = $("autonomyBox");
+  if (!box) return;
+  box.innerHTML = currentSettings().map(function(x){
+    return '<div class="autonomy-row"><div><b>' + esc(x.label) + '</b>' +
+      '<p>' + esc(x.note) + '</p>' +
+      (x.updatedAt ? '<p>Terakhir diubah ' + esc(fmtDateTime(x.updatedAt)) + '</p>' : '') +
+      '</div><label class="sr-only" for="aut-' + esc(x.key) + '">Level otonomi: ' + esc(x.label) + '</label>' +
+      '<select id="aut-' + esc(x.key) + '" data-autonomy="' + esc(x.key) + '" class="lv-' + esc(x.level) + '">' +
+      Object.keys(AUTONOMY_LEVELS).map(function(lv){
+        return '<option value="' + lv + '"' + (lv === x.level ? " selected" : "") + '>' +
+          esc(AUTONOMY_LEVELS[lv]) + '</option>';
+      }).join("") + '</select></div>';
+  }).join("");
+  box.querySelectorAll("[data-autonomy]").forEach(function(sel){
+    sel.addEventListener("change", function(){
+      sel.className = "lv-" + sel.value;
+    });
+  });
+}
+function collectAutonomy(){
+  return currentSettings().map(function(x){
+    var sel = document.querySelector('[data-autonomy="' + x.key + '"]');
+    return { key:x.key, level: sel ? sel.value : x.level };
+  });
+}
+function saveAutonomy(settings, msg){
+  if (guardBusy()) return;
+  mutate(apiCall("updateSettings", { settings: settings }), msg).then(loadExtras);
+}
+
+function renderDivisionData(){
+  var box = $("divisionDataBox");
+  if (!box) return;
+  var order = ["manajer"].concat(DIVISIONS.map(function(d){ return d.id; }));
+  box.innerHTML = '<div class="divdata-grid">' + order.map(function(divId){
+    var d = divisionById(divId);
+    var records = state.divisionData.filter(function(r){ return r.division === divId; });
+    var labels = (DIVISION_DATA_LABELS[divId] || []).slice();
+    records.forEach(function(r){ if (labels.indexOf(r.label) < 0) labels.push(r.label); });
+    var rows = labels.map(function(label){
+      var rec = records.filter(function(r){ return r.label === label; })[0];
+      if (!rec || !String(rec.value || "").trim()){
+        return '<div class="divdata-row"><div class="dl">' + esc(label) + '</div>' +
+          '<p class="divdata-empty">Belum ada data — Poppy memperbaruinya saat memeriksa.</p></div>';
+      }
+      return '<div class="divdata-row"><div class="dl">' + esc(rec.label) + '</div>' +
+        '<div class="dv">' + esc(rec.value) + '</div>' +
+        (rec.note ? '<div class="dn">' + esc(rec.note) + '</div>' : '') +
+        '<div class="dm">Diperbarui ' + esc(fmtDateTime(rec.updatedAt)) +
+        (rec.updatedBy ? ' oleh ' + esc(rec.updatedBy) : '') + '</div>' +
+        '<div class="row" style="display:flex;gap:7px;margin-top:6px">' +
+        '<button type="button" class="btn btn-small" data-ddact="edit" data-dddiv="' + esc(rec.division) +
+          '" data-ddlabel="' + esc(rec.label) + '">Edit</button>' +
+        '<button type="button" class="btn btn-small btn-danger" data-ddact="delete" data-dddiv="' + esc(rec.division) +
+          '" data-ddlabel="' + esc(rec.label) + '">Hapus</button></div></div>';
+    }).join("");
+    return '<article class="divdata-card"><h3>' + esc(d.name) + ' · ' + esc(d.agent) + '</h3>' + rows + '</article>';
+  }).join("") + '</div>';
+  box.querySelectorAll("button[data-ddact]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var rec = state.divisionData.filter(function(r){
+        return r.division === btn.getAttribute("data-dddiv") &&
+               r.label === btn.getAttribute("data-ddlabel");
+      })[0];
+      if (!rec) return;
+      if (btn.getAttribute("data-ddact") === "edit") openDivisionDataForm(rec);
+      else deleteDivisionData(rec);
+    });
+  });
+}
+function openDivisionDataForm(rec){
+  var r = rec || { division:"ules", label:"", value:"", note:"" };
+  openModal(
+    '<h2>' + (rec ? "Edit Data Divisi" : "Tambah / Edit Data Divisi") + '</h2>' +
+    '<p class="modal-sub">Data tampilan ringkas per divisi. Jangan isi data pribadi peserta, mahasiswa, atau klien di panel ini.</p>' +
+    '<form id="divisionDataForm">' +
+    '<div class="field"><label for="ddDivision">Divisi</label><select id="ddDivision">' + divisionOptions(r.division) + '</select></div>' +
+    '<div class="field"><label for="ddLabel">Label data</label>' +
+    '<input id="ddLabel" required maxlength="120" value="' + esc(r.label) + '" placeholder="Contoh: Pendaftar TOEFL">' +
+    '<span class="hint">Label yang sama pada divisi yang sama akan ditimpa (diperbarui), bukan digandakan.</span></div>' +
+    '<div class="field"><label for="ddValue">Nilai</label>' +
+    '<input id="ddValue" maxlength="300" value="' + esc(r.value || "") + '" placeholder="Contoh: 1 pendaftar (1 lunas)"></div>' +
+    '<div class="field"><label for="ddNote">Catatan (opsional)</label>' +
+    '<textarea id="ddNote" placeholder="Sumber dan konteks angka ini…">' + esc(r.note || "") + '</textarea></div>' +
+    '<div class="actions"><button type="button" class="btn" id="ddCancel">Batal</button>' +
+    '<button type="submit" class="btn btn-primary" id="ddSave">Simpan Data</button></div></form>'
+  );
+  $("ddCancel").addEventListener("click", closeModal);
+  $("divisionDataForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    if (guardBusy()) return;
+    var payload = {
+      division: $("ddDivision").value,
+      label: $("ddLabel").value.trim(),
+      value: $("ddValue").value.trim(),
+      note: $("ddNote").value.trim()
+    };
+    if (!payload.label){ toast("Label data tidak boleh kosong."); return; }
+    mutate(apiCall("updateDivisionData", payload), "Data divisi tersimpan.")
+      .then(closeModal).then(loadExtras);
+  });
+}
+function deleteDivisionData(rec){
+  if (guardBusy()) return;
+  openModal(
+    '<h2>Hapus Data Divisi?</h2>' +
+    '<p class="modal-sub">Data <b>“' + esc(rec.label) + '”</b> (' + esc(divisionById(rec.division).name) +
+    ') akan dihapus dari panel. Poppy tidak bisa menghapus data divisi — hanya Anda.</p>' +
+    '<div class="actions"><button type="button" class="btn" id="ddDelCancel">Batal</button>' +
+    '<button type="button" class="btn btn-danger" id="ddDelConfirm">Ya, Hapus</button></div>'
+  );
+  $("ddDelCancel").addEventListener("click", closeModal);
+  $("ddDelConfirm").addEventListener("click", function(){
+    mutate(apiCall("deleteDivisionData", { division: rec.division, label: rec.label }),
+      "Data divisi dihapus.").then(closeModal).then(loadExtras);
+  });
+}
+
+/* Mode Tamu hanya-lihat. Frontend saja: tidak memanggil backend,
+   tidak memakai PIN/kunci. Bila dibuka dari sesi Bos yang sudah
+   masuk, ringkasan memakai jumlah dari data yang sudah termuat;
+   bila dibuka langsung (?tamu=1) tanpa login, tidak ada data tugas
+   yang dimuat sama sekali — hanya visual kantor dan divisi. */
+function renderGuestSummary(){
+  var box = $("guestSummary");
+  if (!box) return;
+  var order = ["manajer"].concat(DIVISIONS.map(function(d){ return d.id; }));
+  var adaData = !!state.pin;
+  var rows = order.map(function(divId){
+    var d = divisionById(divId);
+    var tasks = state.tasks.filter(function(t){ return t.division === divId; });
+    var counts = STATUSES.map(function(s){
+      var n = tasks.filter(function(t){ return t.status === s.id; }).length;
+      return '<span class="chip">' + esc(s.label) + ': ' + n + '</span>';
+    }).join(" ");
+    return '<article class="divdata-card"><h3>' + esc(d.name) + ' · ' + esc(d.agent) + '</h3>' +
+      '<p class="divdata-empty" style="margin:0 0 8px">' + esc(d.role) + '</p>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap">' + counts + '</div></article>';
+  }).join("");
+  box.innerHTML =
+    (adaData ? "" : '<div class="honest-note">Anda membuka Mode Tamu tanpa masuk sebagai Bos, jadi <b>tidak ada data tugas yang dimuat</b> — angka di bawah nol karena datanya memang tidak diambil dari backend. Untuk menampilkan ringkasan nyata, Bos masuk dulu lalu ketuk <b>Mode Tamu</b>.</div>') +
+    '<div class="divdata-grid">' + rows + '</div>';
+}
+function enterGuest(){
+  state.guest = true;
+  document.body.classList.add("guest");
+  showApp();
+  renderModeBanner();
+  renderStats();
+  renderScene();
+  renderGuestSummary();
+  /* dashboard kinerja (jumlah & grafik saja; judul token disembunyikan) */
+  $("panelKinerja").classList.remove("hidden");
+  renderPerformance();
+  toast("Mode Tamu aktif — hanya-lihat, isi tugas tidak ditampilkan.");
+}
+function exitGuest(){
+  state.guest = false;
+  document.body.classList.remove("guest");
+  if (state.pin){
+    switchTab(state.activeTab);
+    renderAll();
+    toast("Kembali ke mode Bos.");
+  } else {
+    showLogin();
+  }
+}
+
+/* Perintah suara: Web Speech API bahasa Indonesia. Transkrip masuk
+   ke Kotak Perintah untuk diperiksa Bos — tidak pernah auto-kirim,
+   dan audio tidak dikirim ke backend kantor (pengenalan suara
+   dilakukan browser/perangkat). */
+var voiceRecognition = null;
+function setupVoice(){
+  var btn = $("voiceBtn"), status = $("voiceStatus");
+  if (!btn || !status) return;
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR){
+    status.textContent = "Perintah suara tidak didukung browser ini — ketik perintahnya seperti biasa, atau coba Chrome/Edge terbaru.";
+    btn.addEventListener("click", function(){
+      toast("Perintah suara tidak didukung browser ini. Ketik perintahnya seperti biasa.");
+    });
+    return;
+  }
+  btn.addEventListener("click", function(){
+    if (voiceRecognition){
+      try{ voiceRecognition.stop(); }catch(e){}
+      return;
+    }
+    var rec = new SR();
+    voiceRecognition = rec;
+    rec.lang = "id-ID";
+    rec.interimResults = true;
+    rec.continuous = false;
+    var baseText = $("commandText").value.trim();
+    btn.setAttribute("aria-pressed", "true");
+    btn.textContent = "⏹️ Berhenti";
+    status.textContent = "Mendengarkan… ucapkan perintahnya sekarang.";
+    status.classList.add("listening");
+    rec.onresult = function(ev){
+      var transcript = "";
+      for (var i = 0; i < ev.results.length; i++){
+        transcript += ev.results[i][0].transcript;
+      }
+      transcript = transcript.trim();
+      $("commandText").value = (baseText ? baseText + "\n" : "") + transcript;
+    };
+    rec.onerror = function(ev){
+      status.textContent = ev && ev.error === "not-allowed"
+        ? "Izin mikrofon ditolak browser — izinkan mikrofon untuk situs ini, atau ketik perintahnya."
+        : "Pengenalan suara gagal (" + esc(ev && ev.error ? ev.error : "tidak diketahui") + ") — coba lagi atau ketik perintahnya.";
+    };
+    rec.onend = function(){
+      voiceRecognition = null;
+      btn.setAttribute("aria-pressed", "false");
+      btn.textContent = "🎙️ Perintah Suara";
+      status.classList.remove("listening");
+      if ($("commandText").value.trim()){
+        status.textContent = "Transkrip masuk ke Kotak Perintah — periksa dan lengkapi dulu, lalu ketuk Kirim Perintah ke Poppy.";
+        $("commandText").focus();
+      } else if (status.textContent.indexOf("Mendengarkan") === 0){
+        status.textContent = "Tidak terdengar suara — ketuk mikrofon dan coba lagi, atau ketik perintahnya.";
+      }
+    };
+    try{ rec.start(); }
+    catch(e){
+      voiceRecognition = null;
+      btn.setAttribute("aria-pressed", "false");
+      btn.textContent = "🎙️ Perintah Suara";
+      status.classList.remove("listening");
+      status.textContent = "Mikrofon tidak bisa dimulai di browser ini — ketik perintahnya seperti biasa.";
+    }
+  });
+}
+
 function switchTab(tab){
   state.activeTab = tab;
   document.querySelectorAll("[data-tab]").forEach(function(btn){
@@ -2726,13 +3203,17 @@ function switchTab(tab){
   $("panelMemori").classList.toggle("hidden", tab !== "memori");
   $("panelKalender").classList.toggle("hidden", tab !== "kalender");
   $("panelKinerja").classList.toggle("hidden", tab !== "kinerja");
+  $("panelDataDivisi").classList.toggle("hidden", tab !== "datadivisi");
+  $("panelOtonomi").classList.toggle("hidden", tab !== "otonomi");
   if (tab === "kalender") renderCalendar();
   if (tab === "kinerja") renderPerformance();
+  if (tab === "datadivisi") renderDivisionData();
+  if (tab === "otonomi") renderAutonomy();
   if (tab === "memori") renderMemory();
   if (tab === "rapat"){ renderStandup(); renderMeetings(); }
 }
 
-/* Muat memori & keputusan rapat. Backend lama (Fase 1) belum mengenal
+/* Muat memori, keputusan rapat, otonomi & data divisi. Backend lama belum mengenal
    aksi ini: kegagalan ditoleransi, panel menampilkan keadaan kosong
    dengan keterangan, fitur papan tugas tetap berjalan. */
 var extrasLoadedOnce = false;
@@ -2744,12 +3225,20 @@ function loadExtras(){
     }).catch(function(){ state.memory = state.memory || []; }),
     apiCall("listMeetings", {}).then(function(d){
       state.meetings = Array.isArray(d.meetings) ? d.meetings : [];
-    }).catch(function(){ state.meetings = state.meetings || []; })
+    }).catch(function(){ state.meetings = state.meetings || []; }),
+    apiCall("listSettings", {}).then(function(d){
+      state.settings = Array.isArray(d.settings) ? d.settings : null;
+    }).catch(function(){ /* backend lama: panel memakai bawaan aman */ }),
+    apiCall("listDivisionData", {}).then(function(d){
+      state.divisionData = Array.isArray(d.divisionData) ? d.divisionData : [];
+    }).catch(function(){ state.divisionData = state.divisionData || []; })
   ]).then(function(){
     extrasLoadedOnce = true;
     renderMeetings();
     renderMemory();
+    renderDivisionData();
     if (state.activeTab === "kinerja") renderPerformance();
+    if (state.activeTab === "otonomi") renderAutonomy();
   });
 }
 
@@ -2760,14 +3249,22 @@ function renderAll(){
   renderStandup();
   renderMeetings();
   renderMemory();
+  renderDivisionData();
   if (state.activeTab === "kalender") renderCalendar();
   if (state.activeTab === "kinerja") renderPerformance();
+  if (state.activeTab === "otonomi") renderAutonomy();
+  if (state.guest) renderGuestSummary();
   renderReport();
   renderModeBanner();
 }
 function renderModeBanner(){
   var el = $("modeBanner");
-  if (isDemo()){
+  if (state.guest){
+    el.innerHTML = '<div class="guest-banner"><span>👀 <b>Mode Tamu — hanya-lihat.</b> ' +
+      'Visual kantor dan ringkasan umum saja; isi perintah/hasil tidak ditampilkan dan tidak ada yang bisa diubah.</span>' +
+      '<button type="button" class="btn btn-small" id="exitGuestBtn">Keluar dari Mode Tamu</button></div>';
+    $("exitGuestBtn").addEventListener("click", exitGuest);
+  } else if (isDemo()){
     el.innerHTML = '<div class="demo-banner"><b>Mode Demo</b><span>Backend belum tersambung, data hanya di perangkat ini. ' +
       'Sambungkan URL Apps Script lewat tombol <b>Backend</b> agar data tersinkron antar perangkat.</span></div>';
   } else {
@@ -2797,7 +3294,7 @@ function tasksSignature(tasks){
       t.createdAt || "", t.updatedAt || "", t.completedAt || "",
       t.progress || "", t.resultSummary || "", t.resultLinks || "",
       t.outputFormat || "", t.attachmentLinks || "",
-      t.recurrence || "", t.tokenNote || ""];
+      t.recurrence || "", t.tokenNote || "", t.qualityCheck || ""];
   }));
 }
 function canAutoSync(){
@@ -3054,6 +3551,7 @@ function openTaskDetail(task){
     (cmdNotes ? '<div class="detail-sec"><h3>Perintah / Catatan</h3><p style="white-space:pre-wrap;word-break:break-word">' + esc(cmdNotes) + '</p></div>' : '') +
     linksHTML(parseLinks(task.attachmentLinks), "Bahan / lampiran:") +
     (resultHTML(task, true) ? '<div class="detail-sec"><h3>Hasil</h3>' + resultHTML(task, true) + '</div>' : '') +
+    (qualityHTML(task) ? '<div class="detail-sec"><h3>Cek Mutu Pemeriksa</h3>' + qualityHTML(task) + '</div>' : '') +
     handoverHistoryHTML(task) +
     '<div class="detail-sec"><h3>Linimasa Progres</h3>' + timeline + '</div>' +
     '<p class="modal-sub">Dibuat ' + esc(fmtDateTime(task.createdAt)) +
@@ -3243,7 +3741,9 @@ function openDivisionDetail(id){
   var tasks = id === "bos"
     ? state.tasks.filter(function(t){ return t.status === "menunggu"; })
     : roomTasks(id);
-  var taskList = tasks.length
+  var taskList = state.guest
+    ? '<p style="color:var(--muted)">Mode Tamu: isi tugas tidak ditampilkan. Jumlah per status ada di Ringkasan Kantor untuk Tamu.</p>'
+    : tasks.length
     ? '<ul>' + tasks.map(function(t){
         return '<li><b>' + esc(t.title) + '</b> — ' + esc(statusLabel(t.status)) +
           (t.dueDate ? ' · tenggat ' + esc(fmtDate(t.dueDate)) : '') + '</li>';
@@ -3251,7 +3751,7 @@ function openDivisionDetail(id){
     : '<p style="color:var(--muted)">' + (id === "bos"
         ? "Tidak ada berkas yang menunggu persetujuan saat ini."
         : "Belum ada tugas untuk divisi ini. Beri perintah lewat Kotak Perintah di bawah kantor.") + '</p>';
-  var examples = (d.examples || []).map(function(ex){
+  var examples = state.guest ? "" : (d.examples || []).map(function(ex){
     return '<button type="button" class="btn example-btn" data-example="' + esc(ex) + '">“' + esc(ex) + '”</button>';
   }).join("");
   openModal(
@@ -3445,6 +3945,10 @@ function logout(){
   state.tasks = [];
   state.memory = [];
   state.meetings = [];
+  state.settings = null;
+  state.divisionData = [];
+  state.guest = false;
+  document.body.classList.remove("guest");
   agentTimers.forEach(clearTimeout);
   agentTimers = [];
   if (patrolTimer) clearTimeout(patrolTimer);
@@ -3619,6 +4123,17 @@ function bindEvents(){
     }).then(loadExtras);
   });
   $("addMemoryBtn").addEventListener("click", function(){ openMemoryForm(null); });
+  $("addDivisionDataBtn").addEventListener("click", function(){ openDivisionDataForm(null); });
+  $("saveAutonomyBtn").addEventListener("click", function(){
+    saveAutonomy(collectAutonomy(), "Pengaturan otonomi tersimpan — Poppy membaca batas terbaru ini.");
+  });
+  $("resetAutonomyBtn").addEventListener("click", function(){
+    saveAutonomy(AUTONOMY_DEFAULTS.map(function(d){ return { key:d.key, level:d.level }; }),
+      "Pengaturan otonomi dikembalikan ke bawaan aman.");
+  });
+  $("guestBtn").addEventListener("click", enterGuest);
+  $("guestLoginBtn").addEventListener("click", enterGuest);
+  setupVoice();
   $("memoryFilterDivision").addEventListener("change", renderMemory);
   $("memorySearch").addEventListener("input", renderMemory);
 
@@ -3677,6 +4192,14 @@ initStatic();
 bindEvents();
 renderLoginMode();
 (function autoLogin(){
+  /* Mode Tamu lewat tautan ?tamu=1: tanpa PIN, tanpa panggilan
+     backend — hanya visual kantor dan ringkasan umum kosong. */
+  try{
+    if (new URLSearchParams(window.location.search).get("tamu") === "1"){
+      enterGuest();
+      return;
+    }
+  }catch(e){}
   var saved = ssGet(SS.pin) || lsGet(LS.pinRemember);
   if (saved && /^\d{4,6}$/.test(saved)){
     $("rememberPin").checked = !!lsGet(LS.pinRemember);
