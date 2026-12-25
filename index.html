@@ -139,6 +139,13 @@ button:disabled{opacity:.55;cursor:wait}
   margin-top:14px;background:#ecfdf5;border:1px solid #a7e8c8;color:#065f46;
   border-radius:12px;padding:9px 15px;font-size:13.5px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;
 }
+.sync-status{
+  display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#0b5a54;
+  background:#ecfdf5;border:1px solid #a7e8c8;border-radius:999px;padding:5px 10px;white-space:nowrap;
+}
+.sync-status::before{content:"";width:8px;height:8px;border-radius:50%;background:#22c55e;flex:none}
+.sync-status.warn{color:#92400e;background:#fff7e8;border-color:#f3ddae}
+.sync-status.warn::before{background:#e8a13a}
 .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:14px 0}
 @media(max-width:760px){.stats{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:430px){.stats{grid-template-columns:repeat(2,1fr)}}
@@ -606,6 +613,7 @@ button:disabled{opacity:.55;cursor:wait}
         <button type="button" data-mode-btn="malam" aria-pressed="false">Malam Fokus</button>
         <button type="button" data-mode-btn="denah" aria-pressed="false">Denah</button>
       </nav>
+      <span class="sync-status hidden" id="autoSyncStatus" title="Papan tugas diperbarui otomatis dari backend tiap 10 detik">Pembaruan otomatis aktif</span>
       <button class="btn btn-small" type="button" id="refreshBtn" title="Muat ulang data tugas">↻ Muat Ulang</button>
       <button class="btn btn-small" type="button" id="appSettingsBtn">Backend</button>
       <button class="btn btn-small btn-danger" type="button" id="logoutBtn">Keluar</button>
@@ -883,6 +891,14 @@ var state = {
   busy: false
 };
 if (["siang","sore","malam","denah"].indexOf(state.mode) < 0) state.mode = "siang";
+/* pembaruan otomatis latar belakang (hanya backend tersambung) */
+var AUTO_SYNC_MS = 10000;
+var autoSyncTimer = null;
+var autoSyncInFlight = false;
+var lastTasksSignature = null;
+var pendingAutoRender = false;
+var pendingAutoToast = "";
+var dataSeq = 0;
 var reduceMotion = false;
 try{ reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
 if (reduceMotion) state.paused = true;
@@ -1727,7 +1743,7 @@ function renderModeBanner(){
     el.innerHTML = '<div class="demo-banner"><b>Mode Demo</b><span>Backend belum tersambung, data hanya di perangkat ini. ' +
       'Sambungkan URL Apps Script lewat tombol <b>Backend</b> agar data tersinkron antar perangkat.</span></div>';
   } else {
-    el.innerHTML = '<div class="sync-banner"><span>●</span><span>Backend tersambung — data tersinkron lewat Google Sheets pribadi Anda.</span></div>';
+    el.innerHTML = '<div class="sync-banner"><span>●</span><span>Backend tersambung — papan diperbarui otomatis tiap 10 detik, tanpa perlu refresh halaman.</span></div>';
   }
 }
 function showAppError(msg){
@@ -1746,18 +1762,151 @@ function guardBusy(){
   if (state.busy){ toast("Tunggu sebentar, permintaan sebelumnya masih diproses…"); return true; }
   return false;
 }
+function tasksSignature(tasks){
+  return JSON.stringify((tasks || []).map(function(t){
+    return [String(t.id), t.title || "", t.division || "", t.priority || "",
+      t.dueDate || "", t.status || "", t.notes || "",
+      t.createdAt || "", t.updatedAt || "", t.completedAt || ""];
+  }));
+}
+function canAutoSync(){
+  return !isDemo() && !!state.pin && !$("app").classList.contains("hidden");
+}
+function updateAutoSyncStatus(msg, warn){
+  var el = $("autoSyncStatus");
+  if (!el) return;
+  if (!canAutoSync()){ el.classList.add("hidden"); return; }
+  el.classList.remove("hidden");
+  el.classList.toggle("warn", !!warn);
+  el.textContent = msg;
+}
+function autoSyncClock(){
+  return new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+}
+/* Sedang berinteraksi dengan papan/modal: tunda gambar ulang agar
+   formulir edit dan pilihan status yang terbuka tidak tertimpa.
+   Teks di kotak perintah/filter tidak disentuh render, jadi aman. */
+function autoRenderBlocked(){
+  if ($("modalRoot").innerHTML.trim()) return true;
+  var a = document.activeElement;
+  if (a && $("board").contains(a) && /^(SELECT|INPUT|TEXTAREA)$/.test(a.tagName)) return true;
+  return false;
+}
+function renderAllPreservingView(){
+  var y = window.scrollY || window.pageYOffset || 0;
+  var stage = $("stageScroll");
+  var stageLeft = stage ? stage.scrollLeft : 0;
+  var stageTop = stage ? stage.scrollTop : 0;
+  var a = document.activeElement;
+  var roomFocus = a && a.getAttribute ? a.getAttribute("data-room") : null;
+  var taskFocus = null, actFocus = null;
+  if (a && $("board").contains(a) && a.getAttribute("data-act")){
+    var card = a.closest ? a.closest("[data-task]") : null;
+    if (card){ taskFocus = card.getAttribute("data-task"); actFocus = a.getAttribute("data-act"); }
+  }
+  renderAll();
+  if (stage){ stage.scrollLeft = stageLeft; stage.scrollTop = stageTop; }
+  if ((window.scrollY || 0) !== y) window.scrollTo(0, y);
+  var target = null;
+  if (roomFocus) target = $("scene").querySelector('[data-room="' + roomFocus + '"]');
+  if (!target && taskFocus){
+    var cards = $("board").querySelectorAll("[data-task]");
+    for (var i = 0; i < cards.length; i++){
+      if (cards[i].getAttribute("data-task") === taskFocus){
+        target = cards[i].querySelector('[data-act="' + actFocus + '"]');
+        break;
+      }
+    }
+  }
+  if (target && document.activeElement !== target) target.focus({ preventScroll:true });
+}
+function flushPendingAutoRender(){
+  if (!pendingAutoRender || !canAutoSync() || state.busy || autoRenderBlocked()) return;
+  pendingAutoRender = false;
+  renderAllPreservingView();
+  if (pendingAutoToast){ toast(pendingAutoToast); pendingAutoToast = ""; }
+}
+function silentRefresh(){
+  flushPendingAutoRender();
+  if (!canAutoSync() || document.hidden || state.busy || autoSyncInFlight) return;
+  autoSyncInFlight = true;
+  var seq = dataSeq, pin = state.pin, url = state.backendUrl;
+  apiCall("listTasks", {}).then(function(data){
+    /* hasil basi (ada muatan manual/mutasi/logout di tengah jalan): abaikan */
+    if (seq !== dataSeq || pin !== state.pin || url !== state.backendUrl || !canAutoSync()) return;
+    var fresh = Array.isArray(data.tasks) ? data.tasks : [];
+    var sig = tasksSignature(fresh);
+    updateAutoSyncStatus("Otomatis · diperbarui " + autoSyncClock(), false);
+    if (sig === lastTasksSignature) return;
+    var oldById = {};
+    state.tasks.forEach(function(t){ oldById[String(t.id)] = t; });
+    var changes = [], newOnes = [];
+    fresh.forEach(function(t){
+      var old = oldById[String(t.id)];
+      if (!old) newOnes.push(t);
+      else if (old.status !== t.status) changes.push(t);
+    });
+    var hadBaseline = lastTasksSignature !== null;
+    state.tasks = fresh;
+    lastTasksSignature = sig;
+    var msg = "";
+    if (changes.length === 1){
+      msg = "Tugas “" + changes[0].title + "” sekarang " + statusLabel(changes[0].status) + ".";
+    } else if (changes.length > 1){
+      msg = changes.length + " tugas berubah status — terbaru: “" + changes[0].title +
+        "” sekarang " + statusLabel(changes[0].status) + ".";
+    } else if (newOnes.length === 1 && hadBaseline){
+      msg = "Tugas baru masuk: “" + newOnes[0].title + "” (" + statusLabel(newOnes[0].status) + ").";
+    } else if (newOnes.length > 1 && hadBaseline){
+      msg = newOnes.length + " tugas baru masuk ke papan.";
+    }
+    if (autoRenderBlocked()){
+      pendingAutoRender = true;
+      if (msg) pendingAutoToast = msg;
+    } else {
+      renderAllPreservingView();
+      if (msg) toast(msg);
+    }
+  }).catch(function(){
+    /* gagal di latar belakang: diam saja, coba lagi siklus berikutnya */
+    if (canAutoSync()) updateAutoSyncStatus("Otomatis tertunda · mencoba lagi…", true);
+  }).then(function(){ autoSyncInFlight = false; });
+}
+function startAutoSync(){
+  stopAutoSyncTimer();
+  if (!canAutoSync()){ updateAutoSyncStatus("", false); return; }
+  updateAutoSyncStatus("Pembaruan otomatis aktif", false);
+  if (!document.hidden) autoSyncTimer = setInterval(silentRefresh, AUTO_SYNC_MS);
+}
+function stopAutoSyncTimer(){
+  if (autoSyncTimer){ clearInterval(autoSyncTimer); autoSyncTimer = null; }
+}
+function stopAutoSync(){
+  stopAutoSyncTimer();
+  pendingAutoRender = false;
+  pendingAutoToast = "";
+  var el = $("autoSyncStatus");
+  if (el) el.classList.add("hidden");
+}
 function loadTasks(announce){
+  var seq = ++dataSeq;
   setLoading(true);
   return apiCall("listTasks", {}).then(function(data){
+    if (seq !== dataSeq) return;
     state.tasks = Array.isArray(data.tasks) ? data.tasks : [];
+    lastTasksSignature = tasksSignature(state.tasks);
+    pendingAutoRender = false;
+    pendingAutoToast = "";
     showAppError("");
     renderAll();
+    updateAutoSyncStatus("Otomatis · diperbarui " + autoSyncClock(), false);
     if (announce) toast("Data tugas dimuat ulang (" + state.tasks.length + " tugas).");
   }).catch(function(err){
-    showAppError("Gagal memuat tugas: " + err.message);
+    if (seq === dataSeq) showAppError("Gagal memuat tugas: " + err.message);
   }).then(function(){ setLoading(false); });
 }
 function mutate(promise, successMsg){
+  dataSeq++;
   state.busy = true;
   setLoading(true);
   return promise.then(function(){
@@ -1799,6 +1948,8 @@ function modalEsc(e){ if (e.key === "Escape") closeModal(); }
 function closeModal(){
   $("modalRoot").innerHTML = "";
   document.removeEventListener("keydown", modalEsc);
+  /* terapkan pembaruan latar belakang yang tertunda selama formulir terbuka */
+  setTimeout(flushPendingAutoRender, 0);
 }
 
 function divisionOptions(selected, includeManagerLabel){
@@ -2066,6 +2217,7 @@ function testBackend(url, msgEl, btn){
 }
 
 function showLogin(){
+  stopAutoSync();
   $("app").classList.add("hidden");
   $("loginScreen").classList.remove("hidden");
   renderLoginMode();
@@ -2093,6 +2245,7 @@ function doLogin(pin, remember, silent){
     if (remember) lsSet(LS.pinRemember, pin); else lsDel(LS.pinRemember);
     showApp();
     return loadTasks(false).then(function(){
+      startAutoSync();
       if (!silent) toast(isDemo()
         ? "Selamat datang, Bos. Anda masuk dalam Mode Demo."
         : "Selamat datang, Bos. Data tersinkron dimuat.");
@@ -2111,6 +2264,8 @@ function doLogin(pin, remember, silent){
   });
 }
 function logout(){
+  stopAutoSync();
+  lastTasksSignature = null;
   ssDel(SS.pin);
   lsDel(LS.pinRemember);
   state.pin = "";
@@ -2246,6 +2401,18 @@ function bindEvents(){
     if (navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(text).then(done).catch(fallback);
     } else fallback();
+  });
+
+  document.addEventListener("visibilitychange", function(){
+    if (document.hidden){
+      stopAutoSyncTimer();
+    } else if (canAutoSync()){
+      startAutoSync();
+      silentRefresh();
+    }
+  });
+  document.addEventListener("focusout", function(){
+    setTimeout(flushPendingAutoRender, 0);
   });
 
   var resizeTimer = null;
