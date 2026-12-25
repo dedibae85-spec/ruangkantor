@@ -680,6 +680,17 @@ body:not(.guest) #panelTamu{display:none!important}
 .file-list .fname{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .file-list .fsize{color:var(--muted);font-size:12px;white-space:nowrap}
 .upload-status{font-size:13px;color:var(--muted);margin-top:7px;min-height:18px}
+.attach-box{border:1.5px dashed var(--border);border-radius:12px;padding:12px;background:#fbfcfd}
+.attach-box.dragover{border-color:var(--teal);background:#f0faf8}
+.attach-box .attach-title{font-weight:700;font-size:13.5px;margin:0 0 4px}
+.attach-box .attach-sub{font-size:12.5px;color:var(--muted);line-height:1.55;margin:0}
+.btn-upload{background:var(--teal);color:#fff;border-color:var(--teal);font-weight:700;padding:9px 16px}
+.btn-upload:hover{filter:brightness(1.07)}
+.attach-or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12.5px;margin:12px 0 8px}
+.attach-or::before,.attach-or::after{content:"";flex:1;border-top:1px solid var(--border)}
+.file-list .fstatus{font-size:12px;font-weight:700;white-space:nowrap}
+.file-list .fstatus.ok{color:#15803d}.file-list .fstatus.err{color:#b91c1c}.file-list .fstatus.busy{color:#b45309}
+.file-list a.fname{color:var(--teal);text-decoration:none;font-weight:600}
 .template-chip-wrap{display:inline-flex;align-items:stretch}
 .template-chip-wrap .template-chip{border-radius:999px 0 0 999px}
 .template-del{border:1px solid var(--border);border-left:none;background:#fff;color:#b91c1c;
@@ -843,16 +854,21 @@ body:not(.guest) #panelTamu{display:none!important}
           </div>
         </div>
         <div class="field" style="margin:13px 0 0">
-          <label for="commandAttachments">Tautan bahan / lampiran (opsional)</label>
-          <textarea id="commandAttachments" style="min-height:52px" placeholder="Tempel tautan Google Drive / dokumen bahan di sini, satu tautan per baris. Contoh: https://drive.google.com/…"></textarea>
-          <span class="hint">Tulis “Nama bahan | https://…” bila ingin memberi nama tautan.</span>
-          <div class="file-pick">
-            <label class="btn btn-small" for="commandFiles" style="cursor:pointer">📎 Lampirkan berkas asli</label>
-            <input id="commandFiles" type="file" multiple class="hidden">
-            <span class="hint" style="margin:0">Maks 5 berkas, 10 MB per berkas. Berkas tersimpan di folder Drive Anda “Kantor AI Dedi - Lampiran”, tidak dibagikan publik.</span>
+          <label>Lampiran bahan (opsional)</label>
+          <div class="attach-box" id="commandAttachBox">
+            <p class="attach-title">📎 Unggah berkas langsung dari perangkat ini</p>
+            <p class="attach-sub">Doc, PDF, Excel, PowerPoint, foto, zip, dll. — tidak perlu membuka Google Drive dan menyalin link. Maks 5 berkas, 10 MB per berkas. Berkas tersimpan di folder Drive Anda “Kantor AI Dedi - Lampiran”, tidak dibagikan publik, dan tautannya otomatis menempel pada tugas saat perintah dikirim. Bisa juga seret &amp; letakkan berkas ke kotak ini.</p>
+            <div class="file-pick">
+              <label class="btn btn-upload" for="commandFiles" style="cursor:pointer">📎 Unggah Berkas</label>
+              <input id="commandFiles" type="file" multiple accept=".doc,.docx,.pdf,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.jpg,.jpeg,.png,.gif,.webp,.zip,.odt,.ods,.odp,.rtf,.md,audio/*,video/*" class="hidden">
+            </div>
+            <ul class="file-list" id="commandFileList"></ul>
+            <div class="upload-status" id="commandUploadStatus" aria-live="polite"></div>
           </div>
-          <ul class="file-list" id="commandFileList"></ul>
-          <div class="upload-status" id="commandUploadStatus" aria-live="polite"></div>
+          <div class="attach-or">atau tempel tautan</div>
+          <label for="commandAttachments" style="font-weight:600;font-size:13px">Tautan bahan (Google Drive / web)</label>
+          <textarea id="commandAttachments" style="min-height:52px" placeholder="Tempel tautan di sini bila bahan sudah ada online, satu tautan per baris. Contoh: https://drive.google.com/…"></textarea>
+          <span class="hint">Tulis “Nama bahan | https://…” bila ingin memberi nama tautan.</span>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:13px;align-items:end">
           <div class="field" style="margin:0;min-width:190px">
@@ -3408,6 +3424,7 @@ function renderCommandFiles(){
   list.innerHTML = commandFiles.map(function(f, i){
     return '<li><span>📎</span><span class="fname">' + esc(f.name) + '</span>' +
       '<span class="fsize">' + esc(fmtBytes(f.size)) + '</span>' +
+      '<span class="fstatus">siap diunggah saat dikirim</span>' +
       '<button type="button" class="btn btn-small btn-danger" data-remove-file="' + i + '">Hapus</button></li>';
   }).join("");
   list.querySelectorAll("[data-remove-file]").forEach(function(btn){
@@ -3452,11 +3469,21 @@ function readFileBase64(file){
 }
 /* Unggah berkas satu per satu ke backend (Drive Bos); kembalikan
    daftar {label,url} untuk digabung ke attachmentLinks tugas. */
-function uploadFiles(files, taskId, statusEl){
+function setFileStatus(listEl, idx, text, cls){
+  if (!listEl) return;
+  var li = listEl.children[idx];
+  if (!li) return;
+  var st = li.querySelector(".fstatus");
+  if (!st){ st = document.createElement("span"); li.appendChild(st); }
+  st.className = "fstatus " + (cls || "");
+  st.textContent = text;
+}
+function uploadFiles(files, taskId, statusEl, listEl){
   var done = [];
   var chain = Promise.resolve();
   files.forEach(function(file, i){
     chain = chain.then(function(){
+      setFileStatus(listEl, i, "mengunggah…", "busy");
       if (statusEl) statusEl.textContent = "Mengunggah berkas " + (i + 1) + " dari " +
         files.length + ": " + file.name + "…";
       return readFileBase64(file).then(function(base64){
@@ -3468,7 +3495,24 @@ function uploadFiles(files, taskId, statusEl){
         });
       }).then(function(data){
         var a = data.attachment || {};
-        done.push({ label: a.label || file.name, url: a.url || "" });
+        var entry = { label: a.label || file.name, url: a.url || "" };
+        done.push(entry);
+        /* chip berkas berhasil: nama bisa diklik bila ada tautannya */
+        if (listEl && listEl.children[i]){
+          var li = listEl.children[i];
+          var nameEl = li.querySelector(".fname");
+          if (nameEl && entry.url){
+            var link = document.createElement("a");
+            link.className = "fname"; link.href = entry.url;
+            link.target = "_blank"; link.rel = "noopener noreferrer";
+            link.textContent = "↗ " + file.name;
+            nameEl.replaceWith(link);
+          }
+        }
+        setFileStatus(listEl, i, isDemo() ? "tercatat (demo)" : "✓ terunggah", "ok");
+      }).catch(function(err){
+        setFileStatus(listEl, i, "gagal: " + err.message, "err");
+        throw err;
       });
     });
   });
@@ -3479,6 +3523,21 @@ function uploadFiles(files, taskId, statusEl){
         : files.length + " berkas terunggah ke folder Drive “Kantor AI Dedi - Lampiran”.";
     }
     return done;
+  });
+}
+
+/* Seret & letakkan berkas ke kotak lampiran (Fase 4.1). */
+function wireDropzone(box, onFiles){
+  if (!box) return;
+  ["dragenter","dragover"].forEach(function(ev){
+    box.addEventListener(ev, function(e){ e.preventDefault(); box.classList.add("dragover"); });
+  });
+  ["dragleave","drop"].forEach(function(ev){
+    box.addEventListener(ev, function(e){ e.preventDefault(); box.classList.remove("dragover"); });
+  });
+  box.addEventListener("drop", function(e){
+    var files = e.dataTransfer && e.dataTransfer.files;
+    if (files && files.length) onFiles(files);
   });
 }
 
@@ -4171,43 +4230,99 @@ function openTaskForm(task){
     '<div class="grid2">' +
     '<div class="field"><label for="tfOutputFormat">Format hasil yang diminta</label>' +
     '<select id="tfOutputFormat">' + outputFormatOptions(t.outputFormat || "") + '</select></div>' +
-    '<div class="field"><label for="tfAttachments">Tautan bahan / lampiran</label>' +
-    '<textarea id="tfAttachments" style="min-height:52px" placeholder="Satu tautan per baris (mis. Google Drive)">' + esc(linksToText(t.attachmentLinks)) + '</textarea>' +
-    '<span class="hint">Lampiran berupa tautan, bukan unggah berkas.</span></div></div>' +
-    '<div class="grid2">' +
     '<div class="field"><label for="tfRecurrence">Pengulangan</label>' +
     '<select id="tfRecurrence">' + recurrenceOptions(t.recurrence || "") + '</select>' +
-    '<span class="hint">Tugas berulang yang disetujui selesai otomatis membuat tugas berikutnya.</span></div>' +
-    '<div class="field"><label for="tfTokenNote">Catatan token (opsional, manual)</label>' +
-    '<input id="tfTokenNote" maxlength="120" value="' + esc(t.tokenNote || "") + '" placeholder="Contoh: ±12 rb token">' +
-    '<span class="hint">Diisi manual bila diketahui; kosong berarti tidak dicatat.</span></div></div>' +
+    '<span class="hint">Tugas berulang yang disetujui selesai otomatis membuat tugas berikutnya.</span></div></div>' +
+    '<div class="field"><label>Lampiran bahan</label>' +
+    '<div class="attach-box" id="tfAttachBox">' +
+    '<p class="attach-title">📎 Unggah berkas langsung</p>' +
+    '<p class="attach-sub">Doc, PDF, Excel, PowerPoint, foto, zip, dll. Maks 5 berkas, 10 MB per berkas. Berkas tersimpan di folder Drive Anda “Kantor AI Dedi - Lampiran”, tidak dibagikan publik, dan tautannya otomatis menempel pada tugas saat disimpan. Bisa seret &amp; letakkan berkas ke kotak ini.</p>' +
+    '<div class="file-pick"><label class="btn btn-upload" for="tfFiles" style="cursor:pointer">📎 Unggah Berkas</label>' +
+    '<input id="tfFiles" type="file" multiple accept=.doc,.docx,.pdf,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.jpg,.jpeg,.png,.gif,.webp,.zip,.odt,.ods,.odp,.rtf,.md,audio/*,video/* class="hidden"></div>' +
+    '<ul class="file-list" id="tfFileList"></ul>' +
+    '<div class="upload-status" id="tfUploadStatus" aria-live="polite"></div></div>' +
+    '<div class="attach-or">atau tempel tautan</div>' +
+    '<label for="tfAttachments" style="font-weight:600;font-size:13px">Tautan bahan (Google Drive / web)</label>' +
+    '<textarea id="tfAttachments" style="min-height:52px" placeholder="Tempel tautan di sini bila bahan sudah ada online, satu tautan per baris">' + esc(linksToText(t.attachmentLinks)) + '</textarea></div>' +
     '<div class="grid2">' +
     '<div class="field"><label for="tfScheduled">Kerjakan pada (terjadwal, opsional)</label>' +
     '<input id="tfScheduled" type="datetime-local" value="' + esc(String(t.scheduledAt || "").slice(0,16)) + '">' +
     '<span class="hint">Diisi waktu masa depan = tugas ditahan Terjadwal, masuk antre otomatis saat waktunya tiba.</span></div>' +
-    '<div class="field"><label for="tfFiles">Lampirkan berkas asli (maks 5, 10 MB/berkas)</label>' +
-    '<input id="tfFiles" type="file" multiple>' +
-    '<ul class="file-list" id="tfFileList"></ul>' +
-    '<div class="upload-status" id="tfUploadStatus" aria-live="polite"></div>' +
-    '<span class="hint">Berkas tersimpan di folder Drive Anda “Kantor AI Dedi - Lampiran”, tidak dibagikan publik.</span></div></div>' +
+    '<div class="field"><label for="tfTokenNote">Catatan token (opsional, manual)</label>' +
+    '<input id="tfTokenNote" maxlength="120" value="' + esc(t.tokenNote || "") + '" placeholder="Contoh: ±12 rb token">' +
+    '<span class="hint">Diisi manual bila diketahui; kosong berarti tidak dicatat.</span></div></div>' +
     '<div class="field"><label for="tfResultSummary">Ringkasan hasil (diisi Poppy/divisi)</label>' +
     '<textarea id="tfResultSummary" placeholder="Hasil pekerjaan, sumber yang diperiksa, dan hal yang belum terverifikasi…">' + esc(t.resultSummary || "") + '</textarea></div>' +
-    '<div class="field"><label for="tfResultLinks">Tautan hasil</label>' +
-    '<textarea id="tfResultLinks" style="min-height:52px" placeholder="Satu tautan hasil per baris; tulis “Nama | https://…” untuk memberi nama">' + esc(linksToText(t.resultLinks)) + '</textarea></div>' +
+    '<div class="field"><label>Tautan hasil</label>' +
+    '<div class="attach-box" id="tfResultAttachBox">' +
+    '<p class="attach-title">📎 Unggah berkas hasil langsung</p>' +
+    '<p class="attach-sub">Berkas hasil (doc/PDF/dll.) terunggah ke Drive Anda dan tautannya otomatis masuk ke daftar tautan hasil di bawah.</p>' +
+    '<div class="file-pick"><label class="btn btn-upload" for="tfResultFiles" style="cursor:pointer">📎 Unggah Berkas Hasil</label>' +
+    '<input id="tfResultFiles" type="file" multiple accept=.doc,.docx,.pdf,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.jpg,.jpeg,.png,.gif,.webp,.zip,.odt,.ods,.odp,.rtf,.md,audio/*,video/* class="hidden"></div>' +
+    '<ul class="file-list" id="tfResultFileList"></ul>' +
+    '<div class="upload-status" id="tfResultUploadStatus" aria-live="polite"></div></div>' +
+    '<div class="attach-or">atau tempel tautan</div>' +
+    '<label for="tfResultLinks" style="font-weight:600;font-size:13px">Tautan hasil (web / Drive)</label>' +
+    '<textarea id="tfResultLinks" style="min-height:52px" placeholder="Tempel tautan hasil di sini, satu per baris; tulis “Nama | https://…” untuk memberi nama">' + esc(linksToText(t.resultLinks)) + '</textarea></div>' +
     '<div class="actions"><button type="button" class="btn" id="tfCancel">Batal</button>' +
     '<button type="submit" class="btn btn-primary" id="tfSave">' + (isEdit ? "Simpan Perubahan" : "Tambah Tugas") + '</button></div>' +
     '</form>'
   );
   $("tfCancel").addEventListener("click", closeModal);
   var taskFiles = [];
-  $("tfFiles").addEventListener("change", function(){
-    var existing = parseLinks(t.attachmentLinks).length;
-    taskFiles = pickFiles($("tfFiles").files, existing, $("tfUploadStatus"));
-    $("tfFileList").innerHTML = taskFiles.map(function(f){
+  function renderTaskFiles(){
+    $("tfFileList").innerHTML = taskFiles.map(function(f, i){
       return '<li><span>📎</span><span class="fname">' + esc(f.name) + '</span>' +
-        '<span class="fsize">' + esc(fmtBytes(f.size)) + '</span></li>';
+        '<span class="fsize">' + esc(fmtBytes(f.size)) + '</span>' +
+        '<span class="fstatus">siap diunggah saat disimpan</span>' +
+        '<button type="button" class="btn btn-small btn-danger" data-remove-tffile="' + i + '">Hapus</button></li>';
     }).join("");
+    $("tfFileList").querySelectorAll("[data-remove-tffile]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        taskFiles.splice(Number(btn.getAttribute("data-remove-tffile")), 1);
+        renderTaskFiles();
+      });
+    });
+  }
+  function addTaskFiles(fileList){
+    var existing = parseLinks(t.attachmentLinks).length + taskFiles.length;
+    taskFiles = taskFiles.concat(pickFiles(fileList, existing, $("tfUploadStatus")))
+      .slice(0, MAX_FILES_PER_TASK);
+    renderTaskFiles();
+  }
+  $("tfFiles").addEventListener("change", function(){
+    addTaskFiles($("tfFiles").files);
+    $("tfFiles").value = "";
   });
+  wireDropzone($("tfAttachBox"), addTaskFiles);
+  /* Unggah berkas hasil: langsung terunggah, tautannya masuk daftar. */
+  function addResultFiles(fileList){
+    var picked = pickFiles(fileList, 0, $("tfResultUploadStatus"));
+    if (!picked.length) return;
+    $("tfResultFileList").innerHTML = picked.map(function(f){
+      return '<li><span>📎</span><span class="fname">' + esc(f.name) + '</span>' +
+        '<span class="fsize">' + esc(fmtBytes(f.size)) + '</span>' +
+        '<span class="fstatus busy">mengunggah…</span></li>';
+    }).join("");
+    uploadFiles(picked, isEdit ? task.id : "", $("tfResultUploadStatus"), $("tfResultFileList"))
+      .then(function(uploaded){
+        var lines = uploaded.map(function(u){
+          return u.url ? u.label + " | " + u.url : u.label + " |";
+        });
+        var box = $("tfResultLinks");
+        box.value = (box.value.trim() ? box.value.trim() + "\n" : "") + lines.join("\n");
+        toast(isDemo()
+          ? "Mode Demo: nama berkas hasil dicatat (tidak benar-benar diunggah)."
+          : "Berkas hasil terunggah — tautannya masuk daftar tautan hasil.");
+      }).catch(function(err){
+        $("tfResultUploadStatus").textContent = "Gagal mengunggah berkas hasil: " + err.message;
+      });
+  }
+  $("tfResultFiles").addEventListener("change", function(){
+    addResultFiles($("tfResultFiles").files);
+    $("tfResultFiles").value = "";
+  });
+  wireDropzone($("tfResultAttachBox"), addResultFiles);
   $("taskForm").addEventListener("submit", function(e){
     e.preventDefault();
     if (guardBusy()) return;
@@ -4231,7 +4346,7 @@ function openTaskForm(task){
     btn.disabled = true;
     btn.innerHTML = '<span class="spinner"></span> Menyimpan…';
     var baseLinks = parseLinks(payload.attachmentLinks);
-    uploadFiles(taskFiles, isEdit ? task.id : "", $("tfUploadStatus")).then(function(uploaded){
+    uploadFiles(taskFiles, isEdit ? task.id : "", $("tfUploadStatus"), $("tfFileList")).then(function(uploaded){
       payload.attachmentLinks = JSON.stringify(baseLinks.concat(uploaded).slice(0, MAX_FILES_PER_TASK + 15));
       var p;
       if (isEdit){
@@ -4663,12 +4778,16 @@ function bindEvents(){
     toast("Template terisi — lengkapi bagian [dalam kurung], lalu kirim ke Poppy.");
   });
 
-  $("commandFiles").addEventListener("change", function(){
-    var picked = pickFiles($("commandFiles").files, commandFiles.length, $("commandUploadStatus"));
+  function addCommandFiles(fileList){
+    var picked = pickFiles(fileList, commandFiles.length, $("commandUploadStatus"));
     commandFiles = commandFiles.concat(picked).slice(0, MAX_FILES_PER_TASK);
     renderCommandFiles();
+  }
+  $("commandFiles").addEventListener("change", function(){
+    addCommandFiles($("commandFiles").files);
     $("commandFiles").value = "";
   });
+  wireDropzone($("commandAttachBox"), addCommandFiles);
   $("saveTemplateBtn").addEventListener("click", openSaveTemplate);
   $("commandForm").addEventListener("submit", function(e){
     e.preventDefault();
@@ -4684,7 +4803,7 @@ function bindEvents(){
     var scheduledAt = sched ? (sched.length === 16 ? sched + ":00" : sched) : "";
     var isScheduled = !!scheduledAt && scheduledAt > new Date().toISOString().slice(0,19);
     var baseLinks = parseLinks($("commandAttachments").value);
-    uploadFiles(commandFiles, "", $("commandUploadStatus")).then(function(uploaded){
+    uploadFiles(commandFiles, "", $("commandUploadStatus"), $("commandFileList")).then(function(uploaded){
       return mutate(apiCall("addTask", {
         title: title,
         division: $("commandDivision").value,
