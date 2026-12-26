@@ -778,6 +778,55 @@ body:not(.guest) #panelTamu{display:none!important}
   .panel{padding:14px 12px}
   .tabbar button{min-height:44px}
 }
+
+/* ---------- Fase 6: Mode 3D Hybrid ---------- */
+.view-switch{display:inline-flex;background:#e2ebf1;border-radius:11px;padding:3px;gap:2px}
+.view-switch button{border:0;background:transparent;min-height:36px;padding:6px 12px;border-radius:8px;font-size:13px;font-weight:700;color:#42566a}
+.view-switch button[aria-pressed="true"]{background:#0f766e;color:#fff;box-shadow:0 2px 8px rgba(24,34,46,.18)}
+.office3d{border:1px solid #c9d6e0;border-radius:16px;overflow:hidden;background:#dcebf5}
+.office3d-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;background:rgba(255,255,255,.92);border-bottom:1px solid var(--line)}
+.office3d-toolbar .spacer{flex:1}
+.office3d-toolbar .btn[aria-pressed="true"]{background:#0f766e;border-color:#0f766e;color:#fff}
+.office3d-main{display:grid;grid-template-columns:minmax(0,1fr) 300px;min-height:560px}
+.office3d-stage{position:relative;min-height:560px;overflow:hidden;touch-action:none;background:linear-gradient(180deg,#9fd0f2,#dff0e4)}
+.office3d-stage canvas{display:block;width:100%;height:100%;outline:none}
+.office3d-hint{position:absolute;left:10px;bottom:10px;z-index:3;max-width:calc(100% - 20px);background:rgba(13,28,48,.72);color:#fff;border-radius:10px;padding:7px 10px;font-size:12px;line-height:1.45;pointer-events:none}
+.office3d-status{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:rgba(238,244,248,.92);color:var(--ink);font-size:14px;line-height:1.6}
+.office3d-status .box{max-width:460px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.office3d-side{background:#fff;border-left:1px solid var(--line);padding:14px;overflow:auto;max-height:720px}
+.office3d-side h3{margin:0 0 4px;font-size:16px}
+.office3d-side .sub{color:var(--muted);font-size:12.5px;line-height:1.5;margin:0 0 12px}
+.office3d-detail{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px;background:#f8fbfc}
+.office3d-detail h4{margin:0 0 2px;font-size:15px}
+.office3d-detail .role{color:var(--muted);font-size:12.5px;margin-bottom:8px}
+.office3d-counts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.office3d-counts span{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:3px 8px;font-size:11.5px;font-weight:700}
+.office3d-active{font-size:13px;line-height:1.5;background:#fff;border:1px dashed #b9c9d6;border-radius:10px;padding:8px 10px;margin:8px 0;word-break:break-word}
+.office3d-list{display:grid;gap:7px}
+.office3d-list button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 10px;min-height:46px}
+.office3d-list button[aria-pressed="true"]{border-color:#0f766e;box-shadow:0 0 0 2px rgba(15,118,110,.18)}
+.office3d-list .swatch{width:12px;height:12px;border-radius:4px;flex:none}
+.office3d-list b{display:block;font-size:13px;line-height:1.25}
+.office3d-list small{display:block;color:var(--muted);font-size:11.5px;line-height:1.3}
+.office3d-list .st{margin-left:auto;font-size:11px;font-weight:800;white-space:nowrap}
+.office3d-legend{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:12px;color:var(--muted);font-size:11.5px}
+.office3d-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+@media(max-width:900px){
+  .office3d-main{grid-template-columns:1fr;min-height:0}
+  .office3d-stage{min-height:470px;height:62vh;max-height:620px}
+  .office3d-side{border-left:0;border-top:1px solid var(--line);max-height:none;overflow:visible}
+  .office3d-list{grid-template-columns:1fr 1fr}
+}
+@media(max-width:640px){
+  .view-switch button{min-height:42px;padding:6px 10px}
+  .office3d-stage{min-height:430px;height:58vh}
+  .office3d-toolbar{gap:6px;padding:8px}
+  .office3d-toolbar .btn{min-height:42px;padding:6px 9px}
+  .office3d-list{grid-template-columns:1fr}
+  .office3d-hint{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.office3d-stage{scroll-behavior:auto}}
+
 </style>
 </head>
 <body>
@@ -876,10 +925,14 @@ body:not(.guest) #panelTamu{display:none!important}
       <div class="panel-head">
         <div>
           <h2 id="officeTitle">Kantor</h2>
-          <p class="panel-sub">Ketuk ruangan untuk fokus ke divisi itu — badge dan monitor ruangan mengikuti status tugas nyata. Tekan F untuk melihat semua, / untuk mencari.</p>
+          <p class="panel-sub">Ketuk ruangan untuk fokus ke divisi itu — badge dan monitor ruangan mengikuti status tugas nyata. Tekan F untuk melihat semua, / untuk mencari. Mode 3D bersifat hybrid: Isometrik tetap tampilan utama yang ringan.</p>
         </div>
         <div class="spacer"></div>
         <div class="stage-tools">
+          <span class="view-switch" role="group" aria-label="Pilih tampilan kantor">
+            <button type="button" data-view-btn="isometrik" aria-pressed="true">Isometrik</button>
+            <button type="button" data-view-btn="3d" aria-pressed="false">Mode 3D</button>
+          </span>
           <button class="btn btn-small" type="button" id="pauseBtn" aria-pressed="false">⏸ Jeda</button>
           <button class="btn btn-small" type="button" id="zoomOutBtn" aria-label="Perkecil tampilan kantor">−</button>
           <span class="zoom-label" id="zoomLabel">100%</span>
@@ -891,6 +944,41 @@ body:not(.guest) #panelTamu{display:none!important}
       <div class="stage-scroll" id="stageScroll">
         <div class="scene" id="scene" data-mode="siang"></div>
       </div>
+      <div class="office3d hidden" id="office3d" aria-label="Kantor Mode 3D">
+        <div class="office3d-toolbar" aria-label="Kontrol kamera 3D">
+          <button class="btn btn-small" type="button" data-cam3d="depan">Depan</button>
+          <button class="btn btn-small" type="button" data-cam3d="atas">Atas</button>
+          <button class="btn btn-small" type="button" data-cam3d="dekat">Dekat</button>
+          <button class="btn btn-small" type="button" id="resetCam3dBtn">Reset Kamera</button>
+          <button class="btn btn-small" type="button" id="autoRotate3dBtn" aria-pressed="false">Putar Otomatis</button>
+          <span class="spacer"></span>
+          <span class="zoom-label" id="office3dModeLabel">Mode 3D</span>
+        </div>
+        <div class="office3d-main">
+          <div class="office3d-stage" id="office3dStage">
+            <div class="office3d-status" id="office3dStatus" role="status" aria-live="polite">
+              <div class="box"><b>Mode 3D belum dimuat.</b><br>Ketuk tombol <b>Mode 3D</b> untuk memuat kantor tiga dimensi. Tampilan Isometrik tetap menjadi tampilan utama yang ringan.</div>
+            </div>
+            <div class="office3d-hint">Geser untuk memutar · cubit/roda untuk zoom · geser dua jari atau Shift+geser untuk menggeser · ketuk ruangan untuk detail</div>
+          </div>
+          <aside class="office3d-side" aria-label="Detail dan daftar divisi Mode 3D">
+            <h3>Divisi Kantor</h3>
+            <p class="sub">Status mengikuti data tugas yang sudah dimuat di papan. Di Mode Tamu hanya jumlah/status aman yang ditampilkan.</p>
+            <div class="office3d-detail" id="office3dDetail"></div>
+            <div class="office3d-list" id="office3dList"></div>
+            <div class="office3d-legend" aria-label="Legenda status">
+              <span><i style="background:#22c55e"></i>Bekerja</span>
+              <span><i style="background:#e8a13a"></i>Menunggu Bos</span>
+              <span><i style="background:#38bdf8"></i>Antre</span>
+              <span><i style="background:#8b5cf6"></i>Terjadwal</span>
+              <span><i style="background:#10b981"></i>Selesai hari ini</span>
+              <span><i style="background:#dc2626"></i>Macet &gt;45 mnt</span>
+              <span><i style="background:#94a3b8"></i>Siaga</span>
+            </div>
+          </aside>
+        </div>
+      </div>
+
     </section>
 
     <section class="panel" id="panelSearch" aria-labelledby="searchTitle">
@@ -1381,6 +1469,7 @@ var state = {
   paused: false,
   zoom: 1,
   focusRoom: null, /* Fase 5: ruangan yang sedang difokuskan */
+  officeView: "isometrik", /* Fase 6: default tetap Isometrik; 3D lazy-load */
   standupOpen: false, /* Fase 5: standup visual terbuka */
   busy: false
 };
@@ -2441,6 +2530,7 @@ function applyModeUI(){
       ? "Suasana: Otomatis · " + MODE_NAMES[effectiveMode()]
       : "Suasana: " + MODE_NAMES[state.mode];
   }
+  if (typeof updateOffice3DAtmosphere === "function") updateOffice3DAtmosphere();
 }
 function isSameTaipeiDay(iso, now){
   if (!iso) return false;
@@ -2674,8 +2764,680 @@ function renderScene(){
       openDivisionDetail(id);
     });
   });
-  startAgents();
+  if (state.officeView !== "3d") startAgents();
+  else { agentTimers.forEach(clearTimeout); agentTimers = []; if (patrolTimer) clearTimeout(patrolTimer); }
 }
+
+
+/* =====================================================================
+   Fase 6: Mode 3D Hybrid (lazy-load).
+   - Default tetap Isometrik Fase 5; Three.js hanya dimuat saat Mode 3D
+     pertama dibuka.
+   - Status 3D diturunkan dari state.tasks yang sama dengan papan dan
+     ruangan isometrik (divisionStatus/roomTasks). Tanpa backend baru,
+     tanpa kontrak API baru, tanpa kredensial.
+   - Mode Tamu: hanya hitungan/status; judul tugas tidak ditampilkan.
+   ===================================================================== */
+var OFFICE3D_CDN = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+var OFFICE3D_STATUS = {
+  bekerja:{ label:"Bekerja", color:"#22c55e", badge:"●" },
+  menunggu:{ label:"Menunggu Persetujuan", color:"#e8a13a", badge:"!" },
+  antre:{ label:"Antre", color:"#38bdf8", badge:"◷" },
+  terjadwal:{ label:"Terjadwal", color:"#8b5cf6", badge:"🕐" },
+  selesai:{ label:"Selesai Hari Ini", color:"#10b981", badge:"✓" },
+  macet:{ label:"Macet >45 Menit", color:"#dc2626", badge:"!" },
+  siaga:{ label:"Siaga", color:"#94a3b8", badge:"○" }
+};
+var office3d = {
+  loading:null, built:false, failed:false, raf:0, lastTs:0,
+  renderer:null, scene:null, camera:null, hemi:null, sun:null, fill:null,
+  people:{}, pickMeshes:[], selectedId:null, autoRotate:false,
+  cam:{ theta:-0.62, phi:0.92, radius:24, tx:0, ty:2.1, tz:0,
+        gTheta:-0.62, gPhi:0.92, gRadius:24, gTx:0, gTy:2.1, gTz:0 },
+  pointers:{}, downAt:null, moved:false, pinchDist:0
+};
+function office3dPeople(){ return [BOSS, MANAGER].concat(DIVISIONS); }
+function office3dStatusFor(person){
+  if (person.id === "bos"){
+    var waiting = state.tasks.filter(function(t){ return t.status === "menunggu"; });
+    var ds = divisionStatus(waiting);
+    return { primary: waiting.length ? "menunggu" : "siaga", counts:ds.counts,
+             activeTask:null, statusText: waiting.length ? waiting.length + " berkas menunggu persetujuan" : "Siaga" };
+  }
+  var tasks = roomTasks(person.id);
+  var st = divisionStatus(tasks);
+  return { primary:st.primary, counts:st.counts, activeTask:st.activeTask,
+           statusText:roomStatusText(tasks) };
+}
+function office3dCountsHTML(c){
+  var parts = [];
+  if (c.dikerjakan) parts.push(c.dikerjakan + " dikerjakan");
+  if (c.menunggu) parts.push(c.menunggu + " menunggu Bos");
+  if (c.antre) parts.push(c.antre + " antre");
+  if (c.terjadwal) parts.push(c.terjadwal + " terjadwal");
+  if (c.selesaiHariIni) parts.push(c.selesaiHariIni + " selesai hari ini");
+  if (c.macet) parts.push(c.macet + " macet");
+  if (!parts.length) parts.push("Tidak ada tugas aktif");
+  return parts.map(function(p){ return "<span>" + esc(p) + "</span>"; }).join("");
+}
+function renderOffice3DPanel(){
+  var list = $("office3dList"), detail = $("office3dDetail");
+  if (!list || !detail) return;
+  list.innerHTML = office3dPeople().map(function(person){
+    var st = office3dStatusFor(person);
+    var meta = OFFICE3D_STATUS[st.primary] || OFFICE3D_STATUS.siaga;
+    return '<button type="button" data-room3d="' + person.id + '" aria-pressed="' +
+      (office3d.selectedId === person.id ? "true" : "false") + '">' +
+      '<span class="swatch" style="background:' + person.accent + '"></span>' +
+      '<span><b>' + esc(person.agent) + ' · ' + esc(person.id === "bos" ? "Ruang Bos" : person.name) + '</b>' +
+      '<small>' + esc(st.statusText) + '</small></span>' +
+      '<span class="st" style="color:' + meta.color + '">' + esc(meta.label) + '</span></button>';
+  }).join("");
+  list.querySelectorAll("[data-room3d]").forEach(function(btn){
+    btn.addEventListener("click", function(){ selectOffice3DRoom(btn.getAttribute("data-room3d"), true); });
+  });
+  var person = divisionById(office3d.selectedId || "manajer");
+  var st2 = office3dStatusFor(person);
+  var activeHTML = "";
+  if (state.guest){
+    activeHTML = '<div class="office3d-active">Mode Tamu: isi dan judul tugas tidak ditampilkan.</div>';
+  } else if (person.id !== "bos" && st2.activeTask){
+    activeHTML = '<div class="office3d-active"><b>Tugas teratas:</b> ' + esc(st2.activeTask.title) +
+      '<br><span style="color:var(--muted)">' + esc(statusLabel(st2.activeTask.status)) + '</span></div>';
+  } else if (person.id === "bos"){
+    activeHTML = '<div class="office3d-active">' + esc(st2.statusText) + '.</div>';
+  } else {
+    activeHTML = '<div class="office3d-active">Belum ada tugas aktif untuk divisi ini.</div>';
+  }
+  detail.innerHTML =
+    '<h4>' + esc(person.agent) + ' · ' + esc(person.id === "bos" ? "Ruang Bos" : person.name) + '</h4>' +
+    '<div class="role">' + esc(person.role) + ' — <b>' + esc(st2.statusText) + '</b></div>' +
+    '<div class="office3d-counts">' + office3dCountsHTML(st2.counts) + '</div>' + activeHTML +
+    '<button type="button" class="btn btn-small btn-primary" id="office3dFullDetail">Detail Lengkap</button>';
+  var full = $("office3dFullDetail");
+  if (full) full.addEventListener("click", function(){ openDivisionDetail(person.id); });
+}
+function setOfficeView(view){
+  if (view !== "3d") view = "isometrik";
+  var y = window.scrollY || window.pageYOffset || 0;
+  var stage = $("stageScroll");
+  var stageLeft = stage ? stage.scrollLeft : 0, stageTop = stage ? stage.scrollTop : 0;
+  state.officeView = view;
+  document.querySelectorAll("[data-view-btn]").forEach(function(btn){
+    btn.setAttribute("aria-pressed", btn.getAttribute("data-view-btn") === view ? "true" : "false");
+  });
+  var iso = $("stageScroll"), box = $("office3d");
+  if (view === "3d"){
+    if (iso) iso.classList.add("hidden");
+    if (box) box.classList.remove("hidden");
+    renderOffice3DPanel();
+    openOffice3D();
+  } else {
+    stopOffice3DLoop();
+    if (box) box.classList.add("hidden");
+    if (iso) iso.classList.remove("hidden");
+    renderScene();
+    if (stage){ stage.scrollLeft = stageLeft; stage.scrollTop = stageTop; }
+  }
+  if ((window.scrollY || 0) !== y) window.scrollTo(0, y);
+}
+function office3dShowStatus(html){
+  var el = $("office3dStatus");
+  if (!el) return;
+  if (!html){ el.classList.add("hidden"); el.innerHTML = ""; return; }
+  el.classList.remove("hidden");
+  el.innerHTML = '<div class="box">' + html + '</div>';
+}
+function loadThreeJS(){
+  if (window.THREE) return Promise.resolve(window.THREE);
+  if (office3d.loading) return office3d.loading;
+  office3d.loading = new Promise(function(resolve, reject){
+    var done = false;
+    var timer = setTimeout(function(){
+      if (!done){ done = true; reject(new Error("timeout")); }
+    }, 12000);
+    var script = document.createElement("script");
+    script.src = OFFICE3D_CDN;
+    script.async = true;
+    script.onload = function(){
+      if (done) return;
+      done = true; clearTimeout(timer);
+      if (window.THREE) resolve(window.THREE);
+      else reject(new Error("THREE tidak tersedia"));
+    };
+    script.onerror = function(){
+      if (done) return;
+      done = true; clearTimeout(timer);
+      reject(new Error("CDN gagal dimuat"));
+    };
+    document.head.appendChild(script);
+  }).catch(function(err){
+    office3d.loading = null;
+    throw err;
+  });
+  return office3d.loading;
+}
+function openOffice3D(){
+  if (office3d.built){
+    office3dShowStatus("");
+    resizeOffice3D();
+    updateOffice3DData();
+    updateOffice3DAtmosphere();
+    startOffice3DLoop();
+    return;
+  }
+  office3dShowStatus("<b>Memuat Mode 3D…</b><br>Library 3D hanya dimuat sekarang agar tampilan awal tetap ringan.");
+  loadThreeJS().then(function(){
+    if (state.officeView !== "3d") return;
+    buildOffice3D();
+    office3dShowStatus("");
+    resizeOffice3D();
+    updateOffice3DData();
+    updateOffice3DAtmosphere();
+    startOffice3DLoop();
+  }).catch(function(){
+    office3d.failed = true;
+    office3dShowStatus("<b>Mode 3D tidak dapat dimuat.</b><br>" +
+      "Koneksi ke library 3D gagal atau WebGL tidak tersedia di perangkat ini. " +
+      "Fungsi kantor lain tidak berubah.<br><br>" +
+      '<button type="button" class="btn btn-small btn-primary" id="office3dBackIso">Kembali ke Isometrik</button> ' +
+      '<button type="button" class="btn btn-small" id="office3dRetry">Coba Lagi</button>');
+    var back = $("office3dBackIso"), retry = $("office3dRetry");
+    if (back) back.addEventListener("click", function(){ setOfficeView("isometrik"); });
+    if (retry) retry.addEventListener("click", function(){ office3d.failed = false; openOffice3D(); });
+    toast("Mode 3D gagal dimuat — tampilan Isometrik tetap aman.");
+  });
+}
+function mat3d(color, opts){
+  opts = opts || {};
+  return new THREE.MeshStandardMaterial({
+    color:new THREE.Color(color), roughness:opts.roughness != null ? opts.roughness : 0.82,
+    metalness:opts.metalness || 0,
+    emissive:new THREE.Color(opts.emissive || "#000000"),
+    emissiveIntensity:opts.emissiveIntensity || 0,
+    transparent:!!opts.transparent, opacity:opts.opacity != null ? opts.opacity : 1
+  });
+}
+function box3d(w,h,d,color,x,y,z,opts){
+  var m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat3d(color,opts));
+  m.position.set(x||0,y||0,z||0);
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+function cyl3d(rt,rb,h,color,x,y,z,seg){
+  var m = new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||14), mat3d(color));
+  m.position.set(x||0,y||0,z||0);
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+function textSprite3d(lines, opts){
+  opts = opts || {};
+  var canvas = document.createElement("canvas");
+  canvas.width = 512; canvas.height = opts.height || 160;
+  var ctx = canvas.getContext("2d");
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = opts.bg || "rgba(13,28,48,.82)";
+    var r = 34, w = canvas.width, h = canvas.height;
+    ctx.beginPath();
+    ctx.moveTo(r,4); ctx.lineTo(w-r,4); ctx.quadraticCurveTo(w-4,4,w-4,r);
+    ctx.lineTo(w-4,h-r); ctx.quadraticCurveTo(w-4,h-4,w-r,h-4);
+    ctx.lineTo(r,h-4); ctx.quadraticCurveTo(4,h-4,4,h-r);
+    ctx.lineTo(4,r); ctx.quadraticCurveTo(4,4,r,4); ctx.closePath(); ctx.fill();
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    lines.forEach(function(line,i){
+      ctx.fillStyle = line.color || "#fff";
+      ctx.font = (line.weight || 700) + " " + (line.size || 44) + "px system-ui, Arial, sans-serif";
+      ctx.fillText(line.text, w/2, h/2 + (i - (lines.length-1)/2) * (line.gap || 52), w-36);
+    });
+  }
+  draw();
+  var tex = new THREE.CanvasTexture(canvas);
+  tex.minFilter = THREE.LinearFilter;
+  var sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map:tex, transparent:true, depthTest:false }));
+  sprite.scale.set(opts.scaleX || 2.5, (opts.scaleX || 2.5) * canvas.height / canvas.width, 1);
+  sprite.renderOrder = 20;
+  sprite.userData.redraw = function(newLines){ lines = newLines; draw(); tex.needsUpdate = true; };
+  return sprite;
+}
+function buildAgent3D(person){
+  var g = new THREE.Group();
+  var legL = box3d(.16,.52,.18,"#334155",-.13,.26,0);
+  var legR = box3d(.16,.52,.18,"#334155",.13,.26,0);
+  var torso = box3d(.56,.72,.34,person.shirt,0,.88,0);
+  var head = new THREE.Mesh(new THREE.SphereGeometry(.27,20,16), mat3d(person.skin));
+  head.position.set(0,1.52,0); head.castShadow = true;
+  var hair = new THREE.Mesh(new THREE.SphereGeometry(.285,20,12,0,Math.PI*2,0,Math.PI*.52), mat3d(person.hair));
+  hair.position.set(0,1.56,0); hair.castShadow = true;
+  function arm(side){
+    var pivot = new THREE.Group();
+    pivot.position.set(.34*side,1.16,0);
+    var a = box3d(.14,.58,.16,person.shirt,0,-.25,0);
+    var hand = new THREE.Mesh(new THREE.SphereGeometry(.09,12,10), mat3d(person.skin));
+    hand.position.set(0,-.56,0); hand.castShadow = true;
+    pivot.add(a); pivot.add(hand);
+    pivot.rotation.z = .16*side;
+    return pivot;
+  }
+  var armL = arm(-1), armR = arm(1);
+  g.add(legL); g.add(legR); g.add(torso); g.add(head); g.add(hair); g.add(armL); g.add(armR);
+  g.userData.armL = armL; g.userData.armR = armR; g.userData.head = head;
+  return g;
+}
+function buildRoom3D(person, x, y, z, w, d){
+  var group = new THREE.Group();
+  group.position.set(x,y,z);
+  var floor = box3d(w,.16,d,person.floor,0,.08,0);
+  floor.userData.roomId = person.id;
+  group.add(floor);
+  var rug = box3d(w*.62,.035,d*.52,person.accent,0,.185,.18,{transparent:true,opacity:.28});
+  group.add(rug);
+  var back = box3d(w,2.25,.14,person.wall,0,1.2,-d/2);
+  back.userData.roomId = person.id;
+  group.add(back);
+  var left = box3d(.14,2.25,d,person.wall,-w/2,1.2,0);
+  var right = box3d(.14,2.25,d,person.wall,w/2,1.2,0);
+  group.add(left); group.add(right);
+  var strip = box3d(w,.16,.18,person.accent,0,2.36,-d/2);
+  group.add(strip);
+  var win = box3d(w*.48,.92,.05,"#bfe3f7",-w*.18,1.45,-d/2+.1,{emissive:"#7dd3fc",emissiveIntensity:.22});
+  group.add(win);
+  var desk = box3d(Math.min(1.7,w*.52),.14,.72,"#8a5a33",0,.78,-.42);
+  desk.userData.roomId = person.id;
+  group.add(desk);
+  group.add(box3d(.12,.72,.62,"#6b4423",-Math.min(.72,w*.22),.4,-.42));
+  group.add(box3d(.12,.72,.62,"#6b4423",Math.min(.72,w*.22),.4,-.42));
+  var monitor = box3d(.92,.58,.07,"#17202a",0,1.18,-.62);
+  monitor.userData.roomId = person.id;
+  group.add(monitor);
+  var screen = box3d(.8,.46,.035,"#12324a",0,1.18,-.575,{emissive:"#2563eb",emissiveIntensity:.55});
+  group.add(screen);
+  group.add(box3d(.72,.05,.28,"#334155",0,.88,-.28));
+  var chair = box3d(.58,.12,.55,"#475569",0,.52,.28);
+  var chairBack = box3d(.58,.72,.1,"#475569",0,.92,.56);
+  group.add(chair); group.add(chairBack);
+  group.add(cyl3d(.2,.24,.34,"#b45309",w/2-.42,.34,d/2-.45));
+  var plant = new THREE.Mesh(new THREE.SphereGeometry(.34,14,10), mat3d("#2f855a"));
+  plant.position.set(w/2-.42,.82,d/2-.45); plant.castShadow = true;
+  group.add(plant);
+  var shelf = box3d(.72,1.35,.24,"#7c4a24",-w/2+.48,.84,-d/2+.32);
+  group.add(shelf);
+  ["#dc2626","#2563eb","#16a34a","#e8a13a"].forEach(function(c,i){
+    group.add(box3d(.1,.42,.16,c,-w/2+.28+i*.14,1.12,-d/2+.32));
+  });
+  var agent = buildAgent3D(person);
+  agent.position.set(0,.16,.12);
+  agent.rotation.y = Math.PI;
+  agent.traverse(function(o){ o.userData.roomId = person.id; });
+  group.add(agent);
+  var label = textSprite3d([
+    { text:person.agent, size:52, weight:800 },
+    { text:person.id === "bos" ? "Ruang Bos" : person.name, size:34, weight:600, color:"#dbeafe" }
+  ], { scaleX:Math.min(2.7,w*.86), height:150 });
+  label.position.set(0,2.95,-.15);
+  group.add(label);
+  var badge = textSprite3d([{ text:"○", size:76, weight:900 }], { scaleX:.58, height:150, bg:"rgba(100,116,139,.95)" });
+  badge.position.set(w/2-.38,2.55,.25);
+  group.add(badge);
+  var light = new THREE.Mesh(new THREE.SphereGeometry(.13,14,10),
+    mat3d("#94a3b8",{emissive:"#94a3b8",emissiveIntensity:.8}));
+  light.position.set(-w/2+.35,2.5,.25);
+  group.add(light);
+  group.traverse(function(o){
+    if (o.isMesh){ o.userData.roomId = o.userData.roomId || person.id; office3d.pickMeshes.push(o); }
+  });
+  office3d.people[person.id] = {
+    person:person, group:group, agent:agent, badge:badge, light:light, screen:screen,
+    center:new THREE.Vector3(x,y+1,z), status:"siaga", phase:Math.random()*Math.PI*2
+  };
+  return group;
+}
+function buildOffice3D(){
+  if (office3d.built) return;
+  var stage = $("office3dStage");
+  var renderer;
+  try{
+    renderer = new THREE.WebGLRenderer({ antialias:true, alpha:false, powerPreference:"high-performance" });
+  }catch(e){ throw e; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.domElement.setAttribute("aria-label","Kantor 3D. Geser untuk memutar, cubit untuk zoom, ketuk ruangan untuk detail.");
+  renderer.domElement.tabIndex = 0;
+  stage.insertBefore(renderer.domElement, stage.firstChild);
+  office3d.renderer = renderer;
+  office3d.scene = new THREE.Scene();
+  office3d.camera = new THREE.PerspectiveCamera(46, 1.4, .1, 120);
+  office3d.hemi = new THREE.HemisphereLight(0xeaf6ff, 0x8a6a45, .95);
+  office3d.scene.add(office3d.hemi);
+  office3d.sun = new THREE.DirectionalLight(0xffffff, 1.25);
+  office3d.sun.position.set(9,15,8);
+  office3d.sun.castShadow = true;
+  office3d.sun.shadow.mapSize.set(1024,1024);
+  office3d.sun.shadow.camera.left = -13; office3d.sun.shadow.camera.right = 13;
+  office3d.sun.shadow.camera.top = 13; office3d.sun.shadow.camera.bottom = -13;
+  office3d.scene.add(office3d.sun);
+  office3d.fill = new THREE.PointLight(0xffd9a0, .35, 30);
+  office3d.fill.position.set(0,7,7);
+  office3d.scene.add(office3d.fill);
+
+  var root = new THREE.Group();
+  office3d.scene.add(root);
+  var ground = box3d(19,.28,12.5,"#7fb069",0,-.16,1.1);
+  root.add(ground);
+  root.add(box3d(17.6,.22,7.6,"#d8cfc0",0,.02,-.6));
+  root.add(box3d(16.8,.24,6.9,"#f3e7d3",0,3.18,-.7));
+  root.add(box3d(17.2,.34,7.3,"#8a5a33",0,6.55,-.7));
+  root.add(box3d(4.8,.16,1.5,"#475569",-5.4,.12,4.65));
+  root.add(box3d(4.8,.16,1.5,"#475569",5.4,.12,4.65));
+  [-7.6,-5.8,6.1,7.8].forEach(function(x,i){
+    root.add(cyl3d(.14,.18,1.1,"#6b4423",x,.55,4.3));
+    var crown = new THREE.Mesh(new THREE.SphereGeometry(.72,16,12), mat3d(i%2 ? "#2f855a" : "#3f9d63"));
+    crown.position.set(x,1.55,4.3); crown.castShadow = true; root.add(crown);
+  });
+  /* lantai bawah: 4 x 2 divisi */
+  DIVISIONS.forEach(function(person,i){
+    var col = i % 4, row = Math.floor(i/4);
+    var x = -6.15 + col*4.1;
+    var z = row === 0 ? -2.35 : 1.05;
+    root.add(buildRoom3D(person,x,.14,z,3.85,3.05));
+  });
+  /* lantai atas: Bos + Manajer */
+  root.add(buildRoom3D(BOSS,-4.15,3.32,-.75,7.7,4.7));
+  root.add(buildRoom3D(MANAGER,4.15,3.32,-.75,7.7,4.7));
+  var sign = textSprite3d([
+    { text:"KANTOR AI DEDI", size:54, weight:900 },
+    { text:"Boss Dedi · Manager Poppy · 8 Divisi", size:32, weight:600, color:"#dbeafe" }
+  ], { scaleX:5.4, height:150, bg:"rgba(15,118,110,.92)" });
+  sign.position.set(0,7.55,-.6);
+  root.add(sign);
+  office3d.root = root;
+  bindOffice3DPointer(renderer.domElement);
+  office3d.built = true;
+  office3d.selectedId = office3d.selectedId || "manajer";
+  applyOffice3DCamera(true);
+}
+function applyOffice3DCamera(snap){
+  if (!office3d.camera) return;
+  var c = office3d.cam;
+  if (snap){
+    c.theta=c.gTheta; c.phi=c.gPhi; c.radius=c.gRadius; c.tx=c.gTx; c.ty=c.gTy; c.tz=c.gTz;
+  }
+  c.phi = Math.max(.22, Math.min(1.42, c.phi));
+  c.radius = Math.max(8, Math.min(42, c.radius));
+  var sp = Math.sin(c.phi), cp = Math.cos(c.phi);
+  office3d.camera.position.set(
+    c.tx + c.radius * sp * Math.sin(c.theta),
+    c.ty + c.radius * cp,
+    c.tz + c.radius * sp * Math.cos(c.theta)
+  );
+  office3d.camera.lookAt(c.tx,c.ty,c.tz);
+}
+function setOffice3DCameraPreset(name){
+  var c = office3d.cam;
+  if (name === "atas"){ c.gTheta=-.35; c.gPhi=.34; c.gRadius=27; c.gTx=0; c.gTy=1.6; c.gTz=-.4; }
+  else if (name === "dekat"){ c.gTheta=-.48; c.gPhi=.98; c.gRadius=15.5; c.gTx=0; c.gTy=2.3; c.gTz=-.5; }
+  else { c.gTheta=-.62; c.gPhi=.92; c.gRadius=24; c.gTx=0; c.gTy=2.1; c.gTz=0; }
+  if (reduceMotion || state.paused){
+    c.theta=c.gTheta; c.phi=c.gPhi; c.radius=c.gRadius; c.tx=c.gTx; c.ty=c.gTy; c.tz=c.gTz;
+    applyOffice3DCamera(true); renderOffice3DFrame(performance.now());
+  }
+}
+function selectOffice3DRoom(id, focus){
+  if (!divisionById(id)) return;
+  office3d.selectedId = id;
+  state.focusRoom = id;
+  renderOffice3DPanel();
+  var rec = office3d.people[id];
+  if (focus && rec){
+    var c = office3d.cam;
+    c.gTx = rec.center.x; c.gTy = rec.center.y; c.gTz = rec.center.z;
+    c.gRadius = id === "bos" || id === "manajer" ? 14.5 : 11.5;
+    c.gPhi = .94;
+    if (reduceMotion || state.paused){
+      c.tx=c.gTx; c.ty=c.gTy; c.tz=c.gTz; c.radius=c.gRadius; c.phi=c.gPhi;
+      applyOffice3DCamera(true); renderOffice3DFrame(performance.now());
+    }
+  }
+}
+function updateOffice3DData(){
+  if (state.officeView !== "3d") return;
+  renderOffice3DPanel();
+  if (!office3d.built) return;
+  office3dPeople().forEach(function(person){
+    var rec = office3d.people[person.id];
+    if (!rec) return;
+    var st = office3dStatusFor(person);
+    rec.status = st.primary;
+    var meta = OFFICE3D_STATUS[st.primary] || OFFICE3D_STATUS.siaga;
+    var badgeText = meta.badge;
+    if (st.primary === "antre" && st.counts.antre) badgeText = String(st.counts.antre);
+    if (st.primary === "menunggu" && st.counts.menunggu > 1) badgeText = String(st.counts.menunggu);
+    rec.badge.userData.redraw([{ text:badgeText, size:badgeText.length > 1 ? 62 : 78, weight:900 }]);
+    rec.badge.material.color = new THREE.Color(meta.color);
+    rec.light.material.color = new THREE.Color(meta.color);
+    rec.light.material.emissive = new THREE.Color(meta.color);
+    rec.screen.material.emissive = new THREE.Color(meta.color);
+    rec.screen.material.emissiveIntensity = st.primary === "siaga" ? .28 : .72;
+    var selected = office3d.selectedId === person.id;
+    rec.group.scale.setScalar(selected ? 1.035 : 1);
+  });
+  if (state.paused || reduceMotion) renderOffice3DFrame(performance.now());
+}
+function updateOffice3DAtmosphere(){
+  var label = $("office3dModeLabel");
+  if (label) label.textContent = "Mode 3D · " + MODE_NAMES[effectiveMode()];
+  if (!office3d.built) return;
+  var mode = effectiveMode();
+  var cfg = {
+    siang:{ bg:"#bfe3f7", fog:"#cfe9f7", hemi:.98, sun:1.28, sunColor:"#ffffff", fill:.28 },
+    sore:{ bg:"#f7c489", fog:"#f3cf9f", hemi:.82, sun:1.05, sunColor:"#ffb066", fill:.48 },
+    malam:{ bg:"#102544", fog:"#16305c", hemi:.52, sun:.55, sunColor:"#bcd7ff", fill:.85 },
+    denah:{ bg:"#e8f0f4", fog:"#e8f0f4", hemi:1.02, sun:1.05, sunColor:"#ffffff", fill:.25 }
+  }[mode] || {};
+  office3d.scene.background = new THREE.Color(cfg.bg);
+  office3d.scene.fog = new THREE.Fog(new THREE.Color(cfg.fog), 34, 72);
+  office3d.hemi.intensity = cfg.hemi;
+  office3d.sun.intensity = cfg.sun;
+  office3d.sun.color = new THREE.Color(cfg.sunColor);
+  office3d.fill.intensity = cfg.fill;
+  if (state.paused || reduceMotion) renderOffice3DFrame(performance.now());
+}
+function resizeOffice3D(){
+  if (!office3d.built || !office3d.renderer) return;
+  var stage = $("office3dStage");
+  if (!stage) return;
+  var w = Math.max(280, stage.clientWidth || 900);
+  var h = Math.max(360, stage.clientHeight || 560);
+  office3d.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w < 700 ? 1.5 : 1.75));
+  office3d.renderer.setSize(w,h,false);
+  office3d.camera.aspect = w/h;
+  office3d.camera.updateProjectionMatrix();
+  if (state.officeView === "3d" && (state.paused || reduceMotion)) renderOffice3DFrame(performance.now());
+}
+function animateOffice3DAgents(ts){
+  var t = ts / 1000;
+  Object.keys(office3d.people).forEach(function(id){
+    var rec = office3d.people[id];
+    var a = rec.agent, p = rec.phase;
+    var armL = a.userData.armL, armR = a.userData.armR;
+    if (state.paused || reduceMotion){
+      a.position.y = .16;
+      armR.rotation.z = rec.status === "menunggu" ? -2.35 : .16;
+      armL.rotation.z = -.16;
+      return;
+    }
+    if (rec.status === "menunggu"){
+      a.position.y = .16 + Math.abs(Math.sin(t*3.2+p))*.045;
+      armR.rotation.z = -2.35 + Math.sin(t*7+p)*.38;
+      armL.rotation.z = -.18;
+      a.rotation.y = Math.PI + Math.sin(t*1.7+p)*.08;
+    } else if (rec.status === "bekerja" || rec.status === "macet"){
+      a.position.y = .16 + Math.sin(t*2.4+p)*.018;
+      armL.rotation.x = -.72 + Math.sin(t*9+p)*.22;
+      armR.rotation.x = -.72 + Math.cos(t*9+p)*.22;
+      armL.rotation.z = -.18; armR.rotation.z = .18;
+      a.rotation.y = Math.PI;
+    } else if (rec.status === "selesai"){
+      a.position.y = .16 + Math.abs(Math.sin(t*3.6+p))*.06;
+      armL.rotation.z = -.75 + Math.sin(t*4+p)*.14;
+      armR.rotation.z = .75 - Math.sin(t*4+p)*.14;
+      armL.rotation.x = 0; armR.rotation.x = 0;
+    } else {
+      a.position.y = .16 + Math.sin(t*1.7+p)*.025;
+      armL.rotation.z = -.16 + Math.sin(t*1.8+p)*.07;
+      armR.rotation.z = .16 - Math.sin(t*1.8+p)*.07;
+      armL.rotation.x = 0; armR.rotation.x = 0;
+      a.rotation.y = Math.PI + Math.sin(t*.8+p)*.12;
+    }
+    rec.badge.position.y = (id === "bos" || id === "manajer" ? 2.55 : 2.55) +
+      (rec.status === "menunggu" || rec.status === "macet" ? Math.sin(t*5+p)*.07 : 0);
+  });
+}
+function renderOffice3DFrame(ts){
+  if (!office3d.built || !office3d.renderer) return;
+  var c = office3d.cam;
+  if (!reduceMotion && !state.paused){
+    var k = .085;
+    c.theta += (c.gTheta-c.theta)*k;
+    c.phi += (c.gPhi-c.phi)*k;
+    c.radius += (c.gRadius-c.radius)*k;
+    c.tx += (c.gTx-c.tx)*k; c.ty += (c.gTy-c.ty)*k; c.tz += (c.gTz-c.tz)*k;
+    if (office3d.autoRotate) c.gTheta += .0032;
+  }
+  applyOffice3DCamera(false);
+  animateOffice3DAgents(ts || performance.now());
+  office3d.renderer.render(office3d.scene, office3d.camera);
+}
+function office3dLoop(ts){
+  office3d.raf = 0;
+  if (state.officeView !== "3d" || document.hidden || !office3d.built) return;
+  renderOffice3DFrame(ts);
+  if (!state.paused && !reduceMotion){
+    office3d.raf = requestAnimationFrame(office3dLoop);
+  }
+}
+function startOffice3DLoop(){
+  if (!office3d.built || state.officeView !== "3d" || document.hidden) return;
+  resizeOffice3D();
+  renderOffice3DFrame(performance.now());
+  if (!state.paused && !reduceMotion && !office3d.raf){
+    office3d.raf = requestAnimationFrame(office3dLoop);
+  }
+}
+function stopOffice3DLoop(){
+  if (office3d.raf) cancelAnimationFrame(office3d.raf);
+  office3d.raf = 0;
+}
+function updateOffice3DPause(){
+  if (state.paused){ stopOffice3DLoop(); renderOffice3DFrame(performance.now()); }
+  else startOffice3DLoop();
+}
+function pickOffice3DRoom(clientX, clientY){
+  if (!office3d.built) return null;
+  var rect = office3d.renderer.domElement.getBoundingClientRect();
+  var mouse = new THREE.Vector2(
+    ((clientX-rect.left)/rect.width)*2-1,
+    -((clientY-rect.top)/rect.height)*2+1
+  );
+  var ray = new THREE.Raycaster();
+  ray.setFromCamera(mouse, office3d.camera);
+  var hits = ray.intersectObjects(office3d.pickMeshes, false);
+  for (var i=0;i<hits.length;i++){
+    if (hits[i].object.userData.roomId) return hits[i].object.userData.roomId;
+  }
+  return null;
+}
+function bindOffice3DPointer(canvas){
+  canvas.style.touchAction = "none";
+  canvas.addEventListener("pointerdown", function(e){
+    canvas.setPointerCapture(e.pointerId);
+    office3d.pointers[e.pointerId] = { x:e.clientX, y:e.clientY };
+    office3d.downAt = { x:e.clientX, y:e.clientY, t:Date.now() };
+    office3d.moved = false;
+    var pts = Object.values(office3d.pointers);
+    if (pts.length === 2){
+      office3d.pinchDist = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+    }
+  });
+  canvas.addEventListener("pointermove", function(e){
+    if (!office3d.pointers[e.pointerId]) return;
+    var prev = office3d.pointers[e.pointerId];
+    var dx = e.clientX-prev.x, dy = e.clientY-prev.y;
+    office3d.pointers[e.pointerId] = { x:e.clientX, y:e.clientY };
+    if (office3d.downAt && Math.hypot(e.clientX-office3d.downAt.x, e.clientY-office3d.downAt.y) > 7){
+      office3d.moved = true;
+    }
+    var pts = Object.values(office3d.pointers);
+    var c = office3d.cam;
+    if (pts.length === 2){
+      var dist = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+      if (office3d.pinchDist > 0){
+        c.gRadius = Math.max(8, Math.min(42, c.gRadius * office3d.pinchDist / Math.max(20,dist)));
+      }
+      office3d.pinchDist = dist;
+      c.gTx -= dx*.012; c.gTy += dy*.008;
+    } else if (e.shiftKey || e.button === 2){
+      var right = Math.cos(c.gTheta), fwd = Math.sin(c.gTheta);
+      c.gTx -= (dx*right)*.018; c.gTz += (dx*fwd)*.018; c.gTy += dy*.012;
+    } else {
+      c.gTheta -= dx*.006;
+      c.gPhi = Math.max(.22, Math.min(1.42, c.gPhi - dy*.005));
+    }
+    c.gTx = Math.max(-8, Math.min(8, c.gTx));
+    c.gTy = Math.max(.4, Math.min(6.5, c.gTy));
+    c.gTz = Math.max(-5, Math.min(5, c.gTz));
+    if (state.paused || reduceMotion){
+      c.theta=c.gTheta; c.phi=c.gPhi; c.radius=c.gRadius; c.tx=c.gTx; c.ty=c.gTy; c.tz=c.gTz;
+      renderOffice3DFrame(performance.now());
+    }
+  });
+  function endPointer(e){
+    var wasDown = !!office3d.pointers[e.pointerId];
+    delete office3d.pointers[e.pointerId];
+    if (Object.keys(office3d.pointers).length < 2) office3d.pinchDist = 0;
+    if (wasDown && !office3d.moved && office3d.downAt && Date.now()-office3d.downAt.t < 600){
+      var id = pickOffice3DRoom(e.clientX, e.clientY);
+      if (id) selectOffice3DRoom(id, true);
+    }
+    office3d.downAt = null;
+  }
+  canvas.addEventListener("pointerup", endPointer);
+  canvas.addEventListener("pointercancel", endPointer);
+  canvas.addEventListener("wheel", function(e){
+    e.preventDefault();
+    var c = office3d.cam;
+    c.gRadius = Math.max(8, Math.min(42, c.gRadius * (e.deltaY > 0 ? 1.1 : .9)));
+    if (state.paused || reduceMotion){
+      c.radius = c.gRadius; renderOffice3DFrame(performance.now());
+    }
+  }, { passive:false });
+  canvas.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+}
+function bindOffice3DEvents(){
+  document.querySelectorAll("[data-view-btn]").forEach(function(btn){
+    btn.addEventListener("click", function(){ setOfficeView(btn.getAttribute("data-view-btn")); });
+  });
+  document.querySelectorAll("[data-cam3d]").forEach(function(btn){
+    btn.addEventListener("click", function(){ setOffice3DCameraPreset(btn.getAttribute("data-cam3d")); });
+  });
+  var reset = $("resetCam3dBtn");
+  if (reset) reset.addEventListener("click", function(){
+    office3d.selectedId = null; state.focusRoom = null;
+    setOffice3DCameraPreset("depan"); renderOffice3DPanel(); updateOffice3DData();
+  });
+  var auto = $("autoRotate3dBtn");
+  if (auto) auto.addEventListener("click", function(){
+    office3d.autoRotate = !office3d.autoRotate;
+    auto.setAttribute("aria-pressed", office3d.autoRotate ? "true" : "false");
+    if (office3d.autoRotate && (state.paused || reduceMotion)){
+      toast("Putar otomatis nonaktif saat animasi dijeda / reduced motion.");
+      office3d.autoRotate = false;
+      auto.setAttribute("aria-pressed","false");
+    }
+  });
+}
+
 
 /* ---------- mesin gerak karakter ---------- */
 var agentTimers = [];
@@ -4179,6 +4941,7 @@ function loadExtras(){
 function renderAll(){
   renderStats();
   renderScene();
+  updateOffice3DData();
   renderBoard();
   renderStandup();
   renderStandupStage();
@@ -5033,6 +5796,7 @@ function initStatic(){
   }).join("");
   applyModeUI();
   updatePauseBtn();
+  renderOffice3DPanel();
   $("zoomLabel").textContent = Math.round(state.zoom * 100) + "%";
 }
 function updatePauseBtn(){
@@ -5086,14 +5850,28 @@ function bindEvents(){
     state.paused = !state.paused;
     updatePauseBtn();
     renderScene();
+    updateOffice3DPause();
     toast(state.paused ? "Animasi dijeda." : "Animasi diputar lagi.");
   });
-  $("zoomInBtn").addEventListener("click", function(){ setZoom(state.zoom + 0.15); });
-  $("zoomOutBtn").addEventListener("click", function(){ setZoom(state.zoom - 0.15); });
+  $("zoomInBtn").addEventListener("click", function(){
+    if (state.officeView === "3d"){ office3d.cam.gRadius = Math.max(8, office3d.cam.gRadius * .88); if (state.paused || reduceMotion){ office3d.cam.radius = office3d.cam.gRadius; renderOffice3DFrame(performance.now()); } }
+    else setZoom(state.zoom + 0.15);
+  });
+  $("zoomOutBtn").addEventListener("click", function(){
+    if (state.officeView === "3d"){ office3d.cam.gRadius = Math.min(42, office3d.cam.gRadius * 1.14); if (state.paused || reduceMotion){ office3d.cam.radius = office3d.cam.gRadius; renderOffice3DFrame(performance.now()); } }
+    else setZoom(state.zoom - 0.15);
+  });
+  bindOffice3DEvents();
 
 
   /* Fase 5: fokus, standup, mobile, pintasan */
-  $("viewAllBtn").addEventListener("click", function(){ clearFocus(); toast("Melihat seluruh kantor."); });
+  $("viewAllBtn").addEventListener("click", function(){
+    if (state.officeView === "3d"){
+      office3d.selectedId = null; state.focusRoom = null;
+      setOffice3DCameraPreset("depan"); renderOffice3DPanel(); updateOffice3DData();
+    } else clearFocus();
+    toast("Melihat seluruh kantor.");
+  });
   $("stageScroll").addEventListener("click", function(e){
     if (e.target === $("stageScroll") || e.target === $("scene")) clearFocus();
   });
@@ -5116,15 +5894,25 @@ function bindEvents(){
     var a = document.activeElement;
     var typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || (a && a.isContentEditable);
     if (e.key === "Escape" && !$("modalRoot").innerHTML.trim()){
-      if (state.focusRoom){ clearFocus(); }
+      if (state.officeView === "3d" && office3d.selectedId){
+        office3d.selectedId = null; state.focusRoom = null;
+        setOffice3DCameraPreset("depan"); renderOffice3DPanel(); updateOffice3DData();
+      }
+      else if (state.focusRoom){ clearFocus(); }
       else if (state.standupOpen){ state.standupOpen = false; renderStandupStage(); }
       return;
     }
     if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
     if ($("app").classList.contains("hidden")) return;
     if (e.key === "f" || e.key === "F"){
-      clearFocus();
-      $("stageScroll").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+      if (state.officeView === "3d"){
+        office3d.selectedId = null; state.focusRoom = null;
+        setOffice3DCameraPreset("depan"); renderOffice3DPanel(); updateOffice3DData();
+        $("office3d").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+      } else {
+        clearFocus();
+        $("stageScroll").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+      }
     } else if (e.key === "/"){
       if (state.guest) return;
       e.preventDefault();
@@ -5295,6 +6083,10 @@ function bindEvents(){
   document.addEventListener("visibilitychange", function(){
     if (document.hidden){
       stopAutoSyncTimer();
+      stopOffice3DLoop();
+    } else if (state.officeView === "3d"){
+      startOffice3DLoop();
+      if (canAutoSync()){ startAutoSync(); silentRefresh(); }
     } else if (canAutoSync()){
       startAutoSync();
       silentRefresh();
@@ -5308,7 +6100,7 @@ function bindEvents(){
   window.addEventListener("resize", function(){
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function(){
-      if (!$("app").classList.contains("hidden")) renderScene();
+      if (!$("app").classList.contains("hidden")){ renderScene(); resizeOffice3D(); }
     }, 350);
   });
 }
