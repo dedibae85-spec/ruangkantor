@@ -707,6 +707,77 @@ body:not(.guest) #panelTamu{display:none!important}
 @media print{
   body *{visibility:hidden}
 }
+
+/* ---------- Fase 5: desain & rasa kendali ---------- */
+.mode-indicator{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+.topbar-more{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#moreBtn{display:none}
+.building{transition:transform .65s cubic-bezier(.22,.8,.3,1)}
+.scene.focused .building{transform:scale(1.38)}
+.scene.focused .patrol{opacity:.15}
+.room.focused-room{box-shadow:inset 0 0 0 3px var(--teal), inset 0 0 42px rgba(20,184,166,.28);z-index:3}
+.room.dimmed{filter:saturate(.72) brightness(.94)}
+@media(prefers-reduced-motion:reduce){.building{transition:none}}
+.status-badges{position:absolute;top:34px;right:8px;z-index:9;display:flex;flex-direction:column;gap:4px;align-items:flex-end;pointer-events:none}
+.sbadge{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;
+  border-radius:999px;font-size:10.5px;font-weight:800;color:#fff;box-shadow:0 2px 6px rgba(20,35,50,.32);
+  border:1.5px solid rgba(255,255,255,.9);line-height:1}
+.sbadge.bekerja{background:#2563eb}
+.sbadge.menunggu{background:#d97706;animation:badge-wave 1.15s ease-in-out infinite}
+.sbadge.antre{background:#0284c7}
+.sbadge.terjadwal{background:#7c3aed}
+.sbadge.macet{background:#dc2626;animation:badge-wave .8s ease-in-out infinite}
+.sbadge.selesai{background:#16a34a}
+@keyframes badge-wave{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-2.5px) rotate(3deg)}}
+.room .label .dot.terjadwal{background:#8b5cf6;box-shadow:0 0 6px #8b5cf6}
+.room .label .dot.macet{background:#dc2626;box-shadow:0 0 7px #dc2626}
+.room .label .dot.selesai{background:#16a34a;box-shadow:0 0 6px #16a34a}
+.room[data-status="menunggu"] .agent .figure{animation:agent-wave-stand 1.15s ease-in-out infinite;transform-origin:50% 92%}
+@keyframes agent-wave-stand{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) translateY(-1.5px)}}
+.monitor-board{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);z-index:6;width:min(86%,168px);
+  background:rgba(10,28,42,.88);color:#e0f2fe;border:1px solid rgba(125,211,252,.55);border-radius:6px;
+  padding:3px 7px;font-size:8.6px;font-weight:700;line-height:1.3;text-align:center;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;
+  box-shadow:0 3px 9px rgba(10,25,40,.35)}
+.monitor-board::before{content:"▸ ";color:#7dd3fc}
+.floor2 .monitor-board{bottom:76px;font-size:9.2px}
+.scene[data-mode="denah"] .monitor-board{background:rgba(255,255,255,.94);color:#243447;border-color:#b9c9d6}
+.standup-stage{margin:0 0 16px;border:1px solid #b9d6d2;border-radius:16px;padding:16px 14px 12px;
+  background:linear-gradient(180deg,#eaf6f4,#f8fbfc);overflow:hidden}
+.standup-stage h3{margin:0 0 4px;font-size:15px}
+.standup-stage .sub{margin:0 0 12px;color:var(--muted);font-size:13px;line-height:1.55}
+.standup-floor{display:flex;flex-wrap:wrap;gap:14px 18px;align-items:flex-end;justify-content:center;
+  padding:14px 8px 8px;border-radius:12px;
+  background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(217,171,114,.38));border:1px dashed #b9c9d6}
+.standup-agent{width:74px;text-align:center;animation:standup-in .6s ease both}
+.standup-agent .fig{width:46px;height:63px;margin:0 auto}
+.standup-agent .who{font-size:11px;font-weight:800;margin-top:2px}
+.standup-agent .say{font-size:10.5px;line-height:1.35;color:#33465a;background:#fff;border:1px solid var(--line);
+  border-radius:9px;padding:4px 6px;margin-top:4px;box-shadow:0 2px 6px rgba(24,34,46,.08)}
+@keyframes standup-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.standup-agent{animation:none}.sbadge{animation:none}}
+#panelToggleBtn{display:none}
+@media(max-width:640px){
+  .topbar-in{gap:8px;padding:8px 10px}
+  #moreBtn{display:inline-flex;min-height:42px}
+  .topbar-more{display:none;width:100%}
+  .topbar-more.open{display:flex}
+  .mode-switch{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+  .mode-switch button{min-height:42px;flex:1;white-space:nowrap;padding:6px 8px}
+  .mode-indicator{display:none}
+  .btn,.btn-small{min-height:42px}
+  .stage-tools .btn{min-width:42px}
+  #panelToggleBtn{display:inline-flex}
+  body.panels-hidden #panelSearch,body.panels-hidden #panelCommand,body.panels-hidden #panelBoard,
+  body.panels-hidden .tabbar,body.panels-hidden #panelRapat,body.panels-hidden #panelMemori,
+  body.panels-hidden #panelKalender,body.panels-hidden #panelKinerja,body.panels-hidden #panelDataDivisi,
+  body.panels-hidden #panelOtonomi,body.panels-hidden #panelReport{display:none!important}
+  .scene{min-height:500px}
+  .building{margin:44px 1.5% 92px}
+  .monitor-board{font-size:8px;bottom:58px}
+  .panel{padding:14px 12px}
+  .tabbar button{min-height:44px}
+}
 </style>
 </head>
 <body>
@@ -771,16 +842,21 @@ body:not(.guest) #panelTamu{display:none!important}
         <div><b>Ruang Kantor Dedi</b><span>Manajer: Poppy · 8 divisi siap</span></div>
       </div>
       <nav class="mode-switch" aria-label="Suasana kantor">
-        <button type="button" data-mode-btn="siang" aria-pressed="true">Siang Hidup</button>
+        <button type="button" data-mode-btn="otomatis" aria-pressed="true">Otomatis</button>
+        <button type="button" data-mode-btn="siang" aria-pressed="false">Siang Hidup</button>
         <button type="button" data-mode-btn="sore" aria-pressed="false">Sore Hangat</button>
         <button type="button" data-mode-btn="malam" aria-pressed="false">Malam Fokus</button>
         <button type="button" data-mode-btn="denah" aria-pressed="false">Denah</button>
       </nav>
+      <span class="mode-indicator" id="modeIndicator" aria-live="polite"></span>
       <span class="sync-status hidden" id="autoSyncStatus" title="Papan tugas diperbarui otomatis dari backend tiap 10 detik">Pembaruan otomatis aktif</span>
-      <button class="btn btn-small" type="button" id="refreshBtn" title="Muat ulang data tugas">↻ Muat Ulang</button>
-      <button class="btn btn-small" type="button" id="guestBtn" title="Tampilkan kantor untuk tamu: visual dan ringkasan umum saja, tanpa isi tugas">👀 Mode Tamu</button>
-      <button class="btn btn-small" type="button" id="appSettingsBtn">Backend</button>
-      <button class="btn btn-small btn-danger" type="button" id="logoutBtn">Keluar</button>
+      <button class="btn btn-small" type="button" id="moreBtn" aria-expanded="false" aria-controls="topbarMore">Lainnya ▾</button>
+      <div class="topbar-more" id="topbarMore">
+        <button class="btn btn-small" type="button" id="refreshBtn" title="Muat ulang data tugas">↻ Muat Ulang</button>
+        <button class="btn btn-small" type="button" id="guestBtn" title="Tampilkan kantor untuk tamu: visual dan ringkasan umum saja, tanpa isi tugas">👀 Mode Tamu</button>
+        <button class="btn btn-small" type="button" id="appSettingsBtn">Backend</button>
+        <button class="btn btn-small btn-danger" type="button" id="logoutBtn">Keluar</button>
+      </div>
     </div>
   </header>
 
@@ -800,7 +876,7 @@ body:not(.guest) #panelTamu{display:none!important}
       <div class="panel-head">
         <div>
           <h2 id="officeTitle">Kantor</h2>
-          <p class="panel-sub">Ketuk ruangan untuk melihat tugas, SOP, dan aturan persetujuan divisinya. Gerakan karyawan mengikuti status tugas nyata.</p>
+          <p class="panel-sub">Ketuk ruangan untuk fokus ke divisi itu — badge dan monitor ruangan mengikuti status tugas nyata. Tekan F untuk melihat semua, / untuk mencari.</p>
         </div>
         <div class="spacer"></div>
         <div class="stage-tools">
@@ -808,6 +884,8 @@ body:not(.guest) #panelTamu{display:none!important}
           <button class="btn btn-small" type="button" id="zoomOutBtn" aria-label="Perkecil tampilan kantor">−</button>
           <span class="zoom-label" id="zoomLabel">100%</span>
           <button class="btn btn-small" type="button" id="zoomInBtn" aria-label="Perbesar tampilan kantor">+</button>
+          <button class="btn btn-small" type="button" id="viewAllBtn" title="Kembali melihat seluruh kantor (F)">Lihat Semua</button>
+          <button class="btn btn-small" type="button" id="panelToggleBtn" aria-pressed="false">Sembunyikan Panel</button>
         </div>
       </div>
       <div class="stage-scroll" id="stageScroll">
@@ -943,8 +1021,10 @@ body:not(.guest) #panelTamu{display:none!important}
           <p class="panel-sub">Ringkasan harian otomatis dari papan tugas. Catat keputusan rapat di sini, lalu ubah jadi tugas antre dengan satu klik.</p>
         </div>
         <div class="spacer"></div>
+        <button class="btn" type="button" id="standupGatherBtn" aria-pressed="false">🧑‍🤝‍🧑 Mulai Standup</button>
         <button class="btn btn-primary" type="button" id="standupBtn">Minta Ringkasan Standup ke Poppy</button>
       </div>
+      <div id="standupStage"></div>
       <div id="standupSummary"></div>
       <h3 style="font-size:15px;margin:16px 0 10px">Keputusan Rapat</h3>
       <form id="meetingForm">
@@ -1274,6 +1354,7 @@ var LS = {
   demoSeeded3:"ruangkantor.demoSeededFase3",
   demoTemplates:"ruangkantor.demoTemplates",
   demoSeeded4:"ruangkantor.demoSeededFase4",
+  demoSeeded5:"ruangkantor.demoSeededFase5",
   mode:"ruangkantor.mode"
 };
 var SS = { pin:"ruangkantor.pinSession" };
@@ -1296,12 +1377,14 @@ var state = {
   guest: false,
   activeTab: "rapat",
   calCursor: null, /* {year, month} bulan kalender yang ditampilkan */
-  mode: lsGet(LS.mode) || "siang",
+  mode: lsGet(LS.mode) || "otomatis",
   paused: false,
   zoom: 1,
+  focusRoom: null, /* Fase 5: ruangan yang sedang difokuskan */
+  standupOpen: false, /* Fase 5: standup visual terbuka */
   busy: false
 };
-if (["siang","sore","malam","denah"].indexOf(state.mode) < 0) state.mode = "siang";
+if (["otomatis","siang","sore","malam","denah"].indexOf(state.mode) < 0) state.mode = "otomatis";
 /* pembaruan otomatis latar belakang (hanya backend tersambung) */
 var AUTO_SYNC_MS = 10000;
 var autoSyncTimer = null;
@@ -1790,6 +1873,44 @@ function demoSeedFase4IfNeeded(){
   }
   lsSet(LS.demoSeeded4, "1");
 }
+
+/* ---------- Mode Demo Fase 5: contoh tiap status visual ---------- */
+function demoSeedFase5IfNeeded(){
+  if (lsGet(LS.demoSeeded5)) return;
+  var now = new Date();
+  var tasks = demoLoad();
+  tasks.forEach(function(t){
+    if (t.id === "demo-1") t.updatedAt = now.toISOString(); /* tetap "bekerja", bukan macet */
+  });
+  if (!tasks.some(function(t){ return t.id === "demo-7"; })){
+    var stuckAt = new Date(now.getTime() - 2 * 3600000).toISOString();
+    tasks.push({
+      id:"demo-7", uid:"demo-uid-7", title:"Contoh macet: rekap absensi kelas belum ada kabar",
+      division:"mengajar", priority:"tinggi", dueDate:"", status:"dikerjakan",
+      notes:"Contoh status macet Fase 5: dikerjakan lebih dari 45 menit tanpa pembaruan, badge merah tampil di ruangan Bima.",
+      progress:JSON.stringify([{ stage:"Diterima — antre di papan", at:stuckAt },
+        { stage:"Memeriksa daftar absensi", at:stuckAt }]),
+      resultSummary:"", resultLinks:"[]", outputFormat:"tabel", attachmentLinks:"[]",
+      recurrence:"", tokenNote:"", qualityCheck:"[]", scheduledAt:"",
+      createdAt:stuckAt, updatedAt:stuckAt, completedAt:""
+    });
+  }
+  if (!tasks.some(function(t){ return t.id === "demo-8"; })){
+    tasks.push({
+      id:"demo-8", uid:"demo-uid-8", title:"Contoh selesai hari ini: arsip invoice ULES dirapikan",
+      division:"admin", priority:"sedang", dueDate:"", status:"selesai",
+      notes:"Contoh centang hijau Fase 5 di ruangan Ratna karena selesai hari ini.",
+      progress:JSON.stringify([{ stage:"Diterima — antre di papan", at:now.toISOString() },
+        { stage:"Disetujui Bos — selesai", at:now.toISOString() }]),
+      resultSummary:"Contoh hasil selesai hari ini.", resultLinks:"[]",
+      outputFormat:"ringkasan", attachmentLinks:"[]",
+      recurrence:"", tokenNote:"", qualityCheck:"[]", scheduledAt:"",
+      createdAt:now.toISOString(), updatedAt:now.toISOString(), completedAt:now.toISOString()
+    });
+  }
+  demoSave(tasks);
+  lsSet(LS.demoSeeded5, "1");
+}
 /* Promosi demo: tugas terjadwal yang waktunya tiba masuk antre. */
 function demoPromoteScheduled(tasks){
   var nowIso = new Date().toISOString();
@@ -1863,6 +1984,7 @@ function demoApi(action, payload, pin){
   demoSeedFase2IfNeeded();
   demoSeedFase3IfNeeded();
   demoSeedFase4IfNeeded();
+  demoSeedFase5IfNeeded();
   var tasks = demoPromoteScheduled(demoLoad());
   var now = new Date().toISOString();
   if (action === "login") return { ok:true };
@@ -2285,23 +2407,175 @@ function citySVG(){
   return '<svg viewBox="0 0 1100 150" width="100%" height="100%" preserveAspectRatio="none" aria-hidden="true">' + b + '</svg>';
 }
 
+
+/* =====================================================================
+   Fase 5: desain & rasa kendali — status visual, fokus, monitor
+   tugas nyata, standup terlihat, suasana otomatis. Semua diturunkan
+   dari data papan yang sudah termuat; tanpa panggilan backend baru.
+   ===================================================================== */
+function taipeiHour(date){
+  try{
+    var h = new Intl.DateTimeFormat("en-GB", { timeZone:"Asia/Taipei", hour:"numeric", hour12:false })
+      .format(date || new Date());
+    return parseInt(h, 10) % 24;
+  }catch(e){ return (date || new Date()).getHours(); }
+}
+function autoModeForHour(hour){
+  if (hour >= 6 && hour < 16) return "siang";
+  if (hour >= 16 && hour < 19) return "sore";
+  return "malam";
+}
+function effectiveMode(){
+  if (state.mode === "denah") return "denah";
+  if (state.mode === "otomatis") return autoModeForHour(taipeiHour());
+  return state.mode;
+}
+var MODE_NAMES = { otomatis:"Otomatis", siang:"Siang Hidup", sore:"Sore Hangat", malam:"Malam Fokus", denah:"Denah" };
+function applyModeUI(){
+  document.querySelectorAll("[data-mode-btn]").forEach(function(btn){
+    btn.setAttribute("aria-pressed", btn.getAttribute("data-mode-btn") === state.mode ? "true" : "false");
+  });
+  var ind = $("modeIndicator");
+  if (ind){
+    ind.textContent = state.mode === "otomatis"
+      ? "Suasana: Otomatis · " + MODE_NAMES[effectiveMode()]
+      : "Suasana: " + MODE_NAMES[state.mode];
+  }
+}
+function isSameTaipeiDay(iso, now){
+  if (!iso) return false;
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return false;
+  function key(x){
+    try{
+      return new Intl.DateTimeFormat("en-CA", { timeZone:"Asia/Taipei", year:"numeric", month:"2-digit", day:"2-digit" }).format(x);
+    }catch(e){ return x.toDateString(); }
+  }
+  return key(d) === key(now || new Date());
+}
+var STUCK_MS = 45 * 60 * 1000;
+function divisionStatus(tasks, now){
+  now = now || new Date();
+  var c = { terjadwal:0, antre:0, dikerjakan:0, menunggu:0, selesai:0, selesaiHariIni:0, macet:0 };
+  var active = null, stuckTask = null;
+  var rank = { dikerjakan:0, menunggu:1, antre:2, terjadwal:3 };
+  (tasks || []).forEach(function(t){
+    if (c[t.status] != null) c[t.status]++;
+    if (t.status === "selesai" && isSameTaipeiDay(t.completedAt || t.updatedAt, now)) c.selesaiHariIni++;
+    if (t.status === "dikerjakan"){
+      var upd = new Date(t.updatedAt || t.createdAt || "");
+      if (!isNaN(upd.getTime()) && now.getTime() - upd.getTime() > STUCK_MS){
+        c.macet++;
+        if (!stuckTask) stuckTask = t;
+      }
+    }
+    if (rank[t.status] != null && (!active || rank[t.status] < rank[active.status])) active = t;
+  });
+  var primary = "siaga";
+  if (c.macet) primary = "macet";
+  else if (c.menunggu) primary = "menunggu";
+  else if (c.dikerjakan) primary = "bekerja";
+  else if (c.antre) primary = "antre";
+  else if (c.terjadwal) primary = "terjadwal";
+  else if (c.selesaiHariIni) primary = "selesai";
+  return { counts:c, primary:primary, activeTask:active, stuckTask:stuckTask };
+}
+function statusBadgesHTML(st){
+  var c = st.counts, h = "";
+  if (c.macet) h += '<span class="sbadge macet" title="' + c.macet + ' tugas dikerjakan lebih dari 45 menit tanpa kabar">!</span>';
+  if (c.menunggu) h += '<span class="sbadge menunggu" title="' + c.menunggu + ' menunggu persetujuan Bos">!</span>';
+  if (c.dikerjakan) h += '<span class="sbadge bekerja" title="' + c.dikerjakan + ' sedang dikerjakan">●</span>';
+  if (c.antre) h += '<span class="sbadge antre" title="' + c.antre + ' antre">' + c.antre + '</span>';
+  if (c.terjadwal) h += '<span class="sbadge terjadwal" title="' + c.terjadwal + ' terjadwal">🕐</span>';
+  if (c.selesaiHariIni) h += '<span class="sbadge selesai" title="' + c.selesaiHariIni + ' selesai hari ini">✓</span>';
+  return h ? '<span class="status-badges" aria-hidden="true">' + h + '</span>' : "";
+}
+function monitorText(person, st){
+  if (state.guest){
+    var c = st.counts, parts = [];
+    if (c.dikerjakan) parts.push(c.dikerjakan + " dikerjakan");
+    if (c.menunggu) parts.push(c.menunggu + " menunggu");
+    if (c.antre) parts.push(c.antre + " antre");
+    if (c.terjadwal) parts.push(c.terjadwal + " terjadwal");
+    return parts.length ? parts.join(" · ") : "Siaga";
+  }
+  if (st.activeTask) return st.activeTask.title;
+  var rows = (state.divisionData || []).filter(function(r){ return r.division === person.id; });
+  if (rows.length) return rows[0].label + ": " + rows[0].value;
+  return "Siaga";
+}
+function roomFocusOrigin(id){
+  if (id === "bos") return "28% 24%";
+  if (id === "manajer") return "72% 24%";
+  var idx = 0;
+  DIVISIONS.forEach(function(d, i){ if (d.id === id) idx = i; });
+  var col = idx % 4, row = Math.floor(idx / 4);
+  return (12.5 + col * 25) + "% " + (row === 0 ? 56 : 86) + "%";
+}
+function focusRoom(id){
+  state.focusRoom = id;
+  renderScene();
+}
+function clearFocus(){
+  if (!state.focusRoom) return;
+  state.focusRoom = null;
+  renderScene();
+}
+function renderStandupStage(){
+  var box = $("standupStage");
+  if (!box) return;
+  var btn = $("standupGatherBtn");
+  if (btn){
+    btn.setAttribute("aria-pressed", state.standupOpen ? "true" : "false");
+    btn.textContent = state.standupOpen ? "✕ Tutup Standup" : "🧑‍🤝‍🧑 Mulai Standup";
+  }
+  if (!state.standupOpen){ box.innerHTML = ""; return; }
+  var people = [MANAGER].concat(DIVISIONS).filter(function(person){
+    var st = divisionStatus(roomTasks(person.id));
+    return st.counts.dikerjakan || st.counts.menunggu || st.counts.antre || st.counts.terjadwal;
+  });
+  if (!people.length) people = [MANAGER];
+  var figures = people.map(function(person, i){
+    var st = divisionStatus(roomTasks(person.id));
+    var c = st.counts;
+    var say = state.guest
+      ? (c.dikerjakan + c.menunggu + c.antre + c.terjadwal) + " tugas aktif"
+      : (st.activeTask ? st.activeTask.title : "Siaga, Bos");
+    var nums = [];
+    if (c.dikerjakan) nums.push(c.dikerjakan + " dikerjakan");
+    if (c.menunggu) nums.push(c.menunggu + " menunggu Bos");
+    if (c.antre) nums.push(c.antre + " antre");
+    if (c.terjadwal) nums.push(c.terjadwal + " terjadwal");
+    return '<div class="standup-agent" style="animation-delay:' + (i * 90) + 'ms">' +
+      '<div class="fig"><span class="figure pose-stand" style="display:block;width:100%;height:100%">' +
+      characterSVG(person, "stand", false) + '</span></div>' +
+      '<div class="who">' + esc(person.agent) + '</div>' +
+      '<div class="say">' + esc(say) + (nums.length ? '<br><b>' + esc(nums.join(" · ")) + '</b>' : '') + '</div></div>';
+  }).join("");
+  box.innerHTML = '<div class="standup-stage" role="region" aria-label="Standup visual">' +
+    '<h3>🧑‍🤝‍🧑 Standup — tim berkumpul</h3>' +
+    '<p class="sub">Agen divisi yang punya tugas aktif berkumpul di ruang rapat. Balon dialog berisi tugas teratas dan angka divisinya, langsung dari papan. Tutup standup untuk membubarkan.</p>' +
+    '<div class="standup-floor">' + figures + '</div></div>';
+}
+
 function roomTasks(divId){
   return state.tasks.filter(function(t){ return t.division === divId; });
 }
 function roomStateOf(tasks){
-  if (tasks.some(function(t){ return t.status === "menunggu"; })) return "menunggu";
-  if (tasks.some(function(t){ return t.status === "dikerjakan"; })) return "bekerja";
-  if (tasks.some(function(t){ return t.status === "antre"; })) return "antre";
-  return "siaga";
+  return divisionStatus(tasks).primary;
 }
 function roomStatusText(tasks){
   var st = roomStateOf(tasks);
   var antre = tasks.filter(function(t){ return t.status === "antre"; }).length;
   var aktif = tasks.filter(function(t){ return t.status === "dikerjakan"; }).length;
   var menunggu = tasks.filter(function(t){ return t.status === "menunggu"; }).length;
+  var ds = divisionStatus(tasks);
+  if (st === "macet") return "Macet • " + ds.counts.macet + " tugas tanpa kabar >45 menit";
   if (st === "menunggu") return menunggu + " menunggu persetujuan";
   if (st === "bekerja") return "Bekerja • " + aktif + " tugas";
   if (st === "antre") return "Siaga • " + antre + " antre";
+  if (st === "terjadwal") return "Terjadwal • " + ds.counts.terjadwal + " perintah";
+  if (st === "selesai") return "Selesai hari ini • " + ds.counts.selesaiHariIni + " tugas";
   return "Siaga";
 }
 
@@ -2314,8 +2588,12 @@ function roomHTML(person, opts){
     ? (menungguTotal ? menungguTotal + " berkas menunggu persetujuan" : "Siaga")
     : roomStatusText(tasks);
   var label = (person.id === "bos" ? "Ruang Bos" : person.name) + " · " + person.agent + " — " + statusText;
+  var ds = divisionStatus(tasks);
+  if (person.id === "bos") ds = divisionStatus(state.tasks.filter(function(t){ return t.status === "menunggu"; }));
+  var mon = monitorText(person, ds);
   var h = "";
-  h += '<button type="button" class="room" data-room="' + person.id + '" aria-label="' + esc(label) + '. Ketuk untuk detail." ' +
+  h += '<button type="button" class="room' + (state.focusRoom === person.id ? " focused-room" : (state.focusRoom ? " dimmed" : "")) +
+       '" data-room="' + person.id + '" data-status="' + st + '" aria-label="' + esc(label) + '. Ketuk untuk fokus dan detail." ' +
        'style="--wall:' + person.wall + ';--floor:' + person.floor + ';--accent:' + person.accent + '">';
   h += '<span class="panel-accent"></span><span class="wall-panel"></span>';
   h += '<span class="window"><span class="sky"></span><span class="shine"></span></span>';
@@ -2334,6 +2612,8 @@ function roomHTML(person, opts){
          '<i></i><i></i><i></i><b>' + menungguTotal + '</b></span>';
   }
   h += '<span class="lightwash"></span><span class="glass"></span>';
+  h += '<span class="monitor-board" title="' + esc(mon) + '">' + esc(mon) + '</span>';
+  h += statusBadgesHTML(ds);
   h += '<span class="label"><span class="dot ' + st + '"></span><span>' + esc(label) + '</span></span>';
   if (!opts.noAgent){
     h += '<span class="agent" data-agent="' + person.id + '" style="left:50%;bottom:26px">' +
@@ -2347,7 +2627,8 @@ function roomHTML(person, opts){
 
 function renderScene(){
   var scene = $("scene");
-  scene.setAttribute("data-mode", state.mode);
+  scene.setAttribute("data-mode", effectiveMode());
+  scene.classList.toggle("focused", !!state.focusRoom && effectiveMode() !== "denah");
   scene.classList.toggle("paused", state.paused);
   scene.style.width = (state.zoom * 100) + "%";
   var h = "";
@@ -2366,7 +2647,7 @@ function renderScene(){
   h += '<div class="car" style="right:7%">' + carSVG("#b91c1c") + '</div>';
   h += '<div class="car" style="left:38%;transform:scale(.92)">' + carSVG("#0f766e") + '</div>';
 
-  h += '<div class="building"><div class="roof"></div><div class="floors">';
+  h += '<div class="building"' + (state.focusRoom && effectiveMode() !== "denah" ? ' style="transform-origin:' + roomFocusOrigin(state.focusRoom) + '"' : '') + '><div class="roof"></div><div class="floors">';
   h += '<div class="floor2">' +
        roomHTML(BOSS, { big:true, lounge:true }) +
        roomHTML(MANAGER, { big:true, coffee:true, noAgent:true }) +
@@ -2386,7 +2667,12 @@ function renderScene(){
 
   scene.innerHTML = h;
   scene.querySelectorAll("[data-room]").forEach(function(el){
-    el.addEventListener("click", function(){ openDivisionDetail(el.getAttribute("data-room")); });
+    el.addEventListener("click", function(){
+      var id = el.getAttribute("data-room");
+      state.focusRoom = id;
+      renderScene();
+      openDivisionDetail(id);
+    });
   });
   startAgents();
 }
@@ -2415,6 +2701,26 @@ function buildSteps(st){
       { pose:"hold", x:50, bottom:FLOOR_Y, ms:rand(9000,14000) },
       { pose:"nod", x:50, bottom:FLOOR_Y, ms:2500 },
       { pose:"hold", x:50, bottom:FLOOR_Y, ms:rand(9000,14000) }
+    ];
+  }
+  if (st === "macet"){
+    return [
+      { pose:"sit", x:DESK.x, bottom:DESK.bottom, ms:rand(9000,13000) },
+      { pose:"nod", x:50, bottom:FLOOR_Y, ms:2600, bubble:"Masih saya periksa…" },
+      { pose:"sit", x:DESK.x, bottom:DESK.bottom, ms:rand(9000,13000) }
+    ];
+  }
+  if (st === "menunggu"){
+    return [
+      { pose:"wave", x:50, bottom:FLOOR_Y, ms:rand(6000,9000), bubble:"Bos, hasil siap!" },
+      { pose:"hold", x:50, bottom:FLOOR_Y, ms:rand(7000,10000) },
+      { pose:"wave", x:50, bottom:FLOOR_Y, ms:rand(6000,9000) }
+    ];
+  }
+  if (st === "terjadwal" || st === "selesai"){
+    return [
+      { pose:"nod", x:50, bottom:FLOOR_Y, ms:2400, bubble: st === "selesai" ? "Selesai, Bos ✓" : "Menunggu jadwalnya" },
+      { pose:"sit", x:DESK.x, bottom:DESK.bottom, ms:rand(7000,11000) }
     ];
   }
   if (st === "antre"){
@@ -2486,13 +2792,14 @@ function runAgent(person){
     el.style.bottom = step.bottom + "px";
     setFigure(el, person, step.pose, facing);
     var bubble = step.bubble || null;
-    if (!bubble && step.pose === "sit" && st === "bekerja"){
+    if (!bubble && step.pose === "sit" && (st === "bekerja" || st === "macet")){
       var working = tasks.filter(function(t){ return t.status === "dikerjakan"; })[0];
-      if (working) bubble = working.title;
+      if (working) bubble = state.guest ? "Sedang bekerja" : working.title;
     }
-    if (!bubble && step.pose === "hold"){
+    if (!bubble && (step.pose === "hold" || step.pose === "wave") && st === "menunggu"){
       var waiting = tasks.filter(function(t){ return t.status === "menunggu"; })[0];
-      bubble = waiting ? ("Menunggu persetujuan: " + waiting.title) : "Menunggu persetujuan Bos";
+      bubble = state.guest ? "Menunggu persetujuan Bos"
+        : (waiting ? ("Menunggu persetujuan: " + waiting.title) : "Menunggu persetujuan Bos");
     }
     if (!bubble && Math.random() < 0.4){
       var lines = SPEECH[person.agent] || ["Siap, Bos!"];
@@ -2574,7 +2881,7 @@ function runPatrol(){
     var bubble = p.bubble;
     if (!bubble && p.pose === "sit" && st === "bekerja"){
       var working = tasks.filter(function(t){ return t.status === "dikerjakan"; })[0];
-      if (working) bubble = working.title;
+      if (working) bubble = state.guest ? "Sedang bekerja" : working.title;
     }
     showBubble(agentEl, bubble, Math.min(p.ms, 4400));
     patrolTimer = setTimeout(next, p.ms);
@@ -3874,6 +4181,7 @@ function renderAll(){
   renderScene();
   renderBoard();
   renderStandup();
+  renderStandupStage();
   renderMeetings();
   renderMemory();
   renderDivisionData();
@@ -4124,6 +4432,7 @@ function openModal(html){
 function modalEsc(e){ if (e.key === "Escape") closeModal(); }
 function closeModal(){
   $("modalRoot").innerHTML = "";
+  if (state.focusRoom){ state.focusRoom = null; renderScene(); }
   document.removeEventListener("keydown", modalEsc);
   /* terapkan pembaruan latar belakang yang tertunda selama formulir terbuka */
   setTimeout(flushPendingAutoRender, 0);
@@ -4195,6 +4504,14 @@ function openTaskDetail(task){
     '<button type="button" class="btn" id="detailClose">Tutup</button></div>'
   );
   $("detailClose").addEventListener("click", closeModal);
+  var dcBtn = $("detailCommand");
+  if (dcBtn) dcBtn.addEventListener("click", function(){
+    $("commandDivision").value = id;
+    closeModal();
+    $("commandText").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+    setTimeout(function(){ $("commandText").focus(); }, 350);
+    toast("Kotak Perintah diarahkan ke " + d.name + " · " + d.agent + ".");
+  });
   $("detailEdit").addEventListener("click", function(){ openTaskForm(task); });
   var ap = $("detailApprove"), rv = $("detailRevise");
   if (ap) ap.addEventListener("click", function(){ approveTask(task); closeModal(); });
@@ -4473,6 +4790,16 @@ function openDivisionDetail(id){
     : '<p style="color:var(--muted)">' + (id === "bos"
         ? "Tidak ada berkas yang menunggu persetujuan saat ini."
         : "Belum ada tugas untuk divisi ini. Beri perintah lewat Kotak Perintah di bawah kantor.") + '</p>';
+  var divData = state.guest ? "" : (state.divisionData || []).filter(function(r){ return r.division === id; });
+  var divDataHTML = divData && divData.length
+    ? '<div class="detail-sec"><h3>Data Nyata Divisi</h3><ul>' + divData.map(function(r){
+        return '<li><b>' + esc(r.label) + ':</b> ' + esc(r.value) + (r.note ? ' — ' + esc(r.note) : '') + '</li>';
+      }).join("") + '</ul></div>' : "";
+  var divMemory = state.guest ? [] : (state.memory || []).filter(function(m){ return m.division === id; }).slice(0, 5);
+  var divMemoryHTML = divMemory.length
+    ? '<div class="detail-sec"><h3>Memori Divisi</h3><ul>' + divMemory.map(function(m){
+        return '<li><b>' + esc(m.title) + '</b>' + (m.body ? ' — ' + esc(String(m.body).slice(0, 140)) : '') + '</li>';
+      }).join("") + '</ul></div>' : "";
   var examples = state.guest ? "" : (d.examples || []).map(function(ex){
     return '<button type="button" class="btn example-btn" data-example="' + esc(ex) + '">“' + esc(ex) + '”</button>';
   }).join("");
@@ -4480,12 +4807,15 @@ function openDivisionDetail(id){
     '<h2>' + esc(id === "bos" ? "Ruang Bos" : d.name) + ' · ' + esc(d.agent) + '</h2>' +
     '<p class="modal-sub">' + esc(d.role) + (id === "bos" ? "" : ' — status saat ini: <b>' + esc(roomStatusText(tasks)) + '</b>') + '</p>' +
     '<div class="detail-sec"><h3>Job Description</h3><p>' + esc(d.jobDesc) + '</p></div>' +
+    divDataHTML + divMemoryHTML +
     '<div class="detail-sec"><h3>' + (id === "bos" ? "Berkas Menunggu Persetujuan" : "Tugas Divisi Ini") + '</h3>' + taskList + '</div>' +
     '<div class="detail-sec"><h3>SOP</h3><ol>' + d.sop.map(function(s){ return '<li>' + esc(s) + '</li>'; }).join("") + '</ol></div>' +
     '<div class="detail-sec"><h3>Contoh Output</h3><ul>' + d.outputs.map(function(s){ return '<li>' + esc(s) + '</li>'; }).join("") + '</ul></div>' +
     '<div class="detail-sec"><h3>Aturan Persetujuan</h3><p>' + esc(d.approval) + '</p></div>' +
     (examples ? '<div class="detail-sec"><h3>Contoh Perintah — ketuk untuk mengisi Kotak Perintah</h3>' + examples + '</div>' : '') +
-    '<div class="actions"><button type="button" class="btn" id="detailClose">Tutup</button></div>'
+    '<div class="actions">' + (state.guest || id === "bos" ? '' :
+      '<button type="button" class="btn btn-primary" id="detailCommand">✉️ Beri Perintah ke ' + esc(d.agent) + '</button>') +
+    '<button type="button" class="btn" id="detailClose">Tutup</button></div>'
   );
   $("detailClose").addEventListener("click", closeModal);
   $("modalRoot").querySelectorAll("[data-example]").forEach(function(btn){
@@ -4701,9 +5031,7 @@ function initStatic(){
   $("quickLinks").innerHTML = QUICK_LINKS.map(function(l){
     return '<a class="link-card" href="' + esc(l.url) + '" target="_blank" rel="noopener"><b>' + esc(l.label) + '</b><span>' + esc(l.hint) + '</span></a>';
   }).join("");
-  document.querySelectorAll("[data-mode-btn]").forEach(function(btn){
-    btn.setAttribute("aria-pressed", btn.getAttribute("data-mode-btn") === state.mode ? "true" : "false");
-  });
+  applyModeUI();
   updatePauseBtn();
   $("zoomLabel").textContent = Math.round(state.zoom * 100) + "%";
 }
@@ -4748,12 +5076,10 @@ function bindEvents(){
     btn.addEventListener("click", function(){
       state.mode = btn.getAttribute("data-mode-btn");
       lsSet(LS.mode, state.mode);
-      document.querySelectorAll("[data-mode-btn]").forEach(function(b){
-        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
-      });
+      applyModeUI();
       renderScene();
-      var names = { siang:"Siang Hidup", sore:"Sore Hangat", malam:"Malam Fokus", denah:"Denah" };
-      toast("Suasana kantor: " + names[state.mode] + ".");
+      toast("Suasana kantor: " + MODE_NAMES[state.mode] +
+        (state.mode === "otomatis" ? " · kini " + MODE_NAMES[effectiveMode()] + " (jam Asia/Taipei)" : "") + ".");
     });
   });
   $("pauseBtn").addEventListener("click", function(){
@@ -4764,6 +5090,56 @@ function bindEvents(){
   });
   $("zoomInBtn").addEventListener("click", function(){ setZoom(state.zoom + 0.15); });
   $("zoomOutBtn").addEventListener("click", function(){ setZoom(state.zoom - 0.15); });
+
+
+  /* Fase 5: fokus, standup, mobile, pintasan */
+  $("viewAllBtn").addEventListener("click", function(){ clearFocus(); toast("Melihat seluruh kantor."); });
+  $("stageScroll").addEventListener("click", function(e){
+    if (e.target === $("stageScroll") || e.target === $("scene")) clearFocus();
+  });
+  $("panelToggleBtn").addEventListener("click", function(){
+    var hidden = document.body.classList.toggle("panels-hidden");
+    this.setAttribute("aria-pressed", hidden ? "true" : "false");
+    this.textContent = hidden ? "Tampilkan Panel" : "Sembunyikan Panel";
+  });
+  $("moreBtn").addEventListener("click", function(){
+    var open = $("topbarMore").classList.toggle("open");
+    this.setAttribute("aria-expanded", open ? "true" : "false");
+    this.textContent = open ? "Lainnya ▴" : "Lainnya ▾";
+  });
+  $("standupGatherBtn").addEventListener("click", function(){
+    state.standupOpen = !state.standupOpen;
+    renderStandupStage();
+    if (state.standupOpen) toast("Standup dimulai — tim yang punya tugas aktif berkumpul.");
+  });
+  document.addEventListener("keydown", function(e){
+    var a = document.activeElement;
+    var typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || (a && a.isContentEditable);
+    if (e.key === "Escape" && !$("modalRoot").innerHTML.trim()){
+      if (state.focusRoom){ clearFocus(); }
+      else if (state.standupOpen){ state.standupOpen = false; renderStandupStage(); }
+      return;
+    }
+    if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+    if ($("app").classList.contains("hidden")) return;
+    if (e.key === "f" || e.key === "F"){
+      clearFocus();
+      $("stageScroll").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+    } else if (e.key === "/"){
+      if (state.guest) return;
+      e.preventDefault();
+      $("globalSearch").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+      setTimeout(function(){ $("globalSearch").focus(); }, 300);
+    }
+  });
+  setInterval(function(){
+    if (state.mode !== "otomatis") return;
+    var before = $("scene").getAttribute("data-mode");
+    if (before && before !== effectiveMode() && !$("app").classList.contains("hidden")){
+      applyModeUI();
+      renderScene();
+    }
+  }, 60000);
 
   $("templateChips").addEventListener("click", function(e){
     var btn = e.target.closest ? e.target.closest("[data-template]") : null;
